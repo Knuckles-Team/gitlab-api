@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [27.3.24] - 2026-12-03
+
+### Changed
+- Require scion-sdk 0.14. Every merge-style operation (`accept_merge_request`, `approve_merge_request`, `create_merge_request`, `unapprove_merge_request`) declares `owner_approval_required`, so the server starts under the SDK's approval-flag check.
+
 ## [27.3.23] - 2026-11-12
 
 ### Fixed
