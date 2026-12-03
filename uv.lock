@@ -686,7 +686,7 @@ server = [
 
 [[package]]
 name = "gitlab-api"
-version = "27.3.24"
+version = "27.3.25"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic", extra = ["email"] },
@@ -715,7 +715,7 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=7.1.0" },
     { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
-    { name = "scion-sdk", extras = ["graphql", "mcp", "requests"], specifier = ">=0.14.0,<0.15" },
+    { name = "scion-sdk", extras = ["graphql", "mcp", "requests"], specifier = ">=0.14.1,<0.15" },
 ]
 provides-extras = ["mcp", "all", "test"]
 
@@ -1968,7 +1968,7 @@ wheels = [
 
 [[package]]
 name = "scion-sdk"
-version = "0.14.0"
+version = "0.14.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1982,9 +1982,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rdflib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0b/ef/630ab252d9a00d706ec325810c5e5c5b71b959b012d7ec50f2133e9eb889/scion_sdk-0.14.0.tar.gz", hash = "sha256:c11c9db036d8e77e8305e3ab7b56c1ea5b02e9a576b459130a7154460940dfd8", size = 1582303, upload-time = "2026-11-28T08:10:00.032Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f6/eb/99a38a41b3bb39db289ed5303f60edc66099d14df0b2e272534746852522/scion_sdk-0.14.1.tar.gz", hash = "sha256:232ae3becb2ee06668550986de6be47160bff2cd08e05a1e615a1a8ddb35c10f", size = 1606313, upload-time = "2026-12-03T21:50:35.295Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/f9/1dc57c89315f90dc56dfaeb85bd1a57b68ef8338f2b20bd7d24aee2408d3/scion_sdk-0.14.0-py3-none-any.whl", hash = "sha256:b9e6e6ceba341bc89daecc024d6a41723750f73e7824a53ab38bed4c8a561137", size = 1432971, upload-time = "2026-11-28T08:10:01.452Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/04/2b4ab1bf8e2b27506dcb2dcb37fbb04229fa3cf30212c24544e1af457957/scion_sdk-0.14.1-py3-none-any.whl", hash = "sha256:11673ebf7c9758cb8e3238bc3dd4fc68a3f36c31f041c75f960bff03ac9bd539", size = 1480181, upload-time = "2026-12-03T21:50:33.647Z" },
 ]
 
 [package.optional-dependencies]
