@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 from gitlab_api import gitlab_input_models as models
 
 API_DIR = Path(__file__).parent.parent / "gitlab_api" / "api"
@@ -12,6 +14,7 @@ PAGED = re.compile(
 )
 
 
+@pytest.mark.spec("CONN-GITLAB-API-CONNECTOR-CONTENT-R006")
 def test_paged_models_have_max_pages():
     missing = set()
     for path in API_DIR.glob("*.py"):

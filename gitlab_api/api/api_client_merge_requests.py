@@ -1,6 +1,7 @@
 #!/usr/bin/python
 
 import logging
+import re
 from typing import Any, TypeVar
 
 from pydantic import ValidationError
@@ -816,6 +817,219 @@ class GitLabApiMergeRequests(GitLabApiBase):
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
+
+    # -- merge-request delivery tools (CONN-GITLAB-API-R004) ---------------------
+
+    MAX_NOTE_CHARS = 1_000_000
+    _DRAFT_PREFIX = re.compile(r"^\s*(\[draft\]|\(draft\)|draft:)\s*", re.IGNORECASE)
+
+    def _mr_url(self, project_id: int | str, iid: int | str, tail: str = "") -> str:
+        return f"{self.url}/projects/{project_id}/merge_requests/{iid}{tail}"
+
+    @staticmethod
+    def _require(**values: Any) -> None:
+        if any(v is None or v == "" for v in values.values()):
+            raise MissingParameterError
+
+    def get_merge_request_discussions(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> Response:
+        """
+        List the discussions of a merge request.
+
+        GET /projects/:id/merge_requests/:iid/discussions. Raises
+        MissingParameterError without project_id or merge_request_iid.
+        """
+        self._require(project_id=project_id, merge_request_iid=merge_request_iid)
+        params = {
+            k: v
+            for k, v in {"page": page, "per_page": per_page}.items()
+            if v is not None
+        }
+        response = self._session.get(
+            url=self._mr_url(project_id, merge_request_iid, "/discussions"),
+            headers=self.headers,
+            params=params or None,
+        )
+        response.raise_for_status()
+        return Response(response=response, data=response.json())
+
+    def resolve_merge_request_discussion(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+        discussion_id: str | None = None,
+    ) -> Response:
+        """
+        Resolve one discussion of a merge request.
+
+        PUT .../discussions/:discussion_id with resolved=true. A resolved
+        discussion returns the same answer and writes nothing new.
+        """
+        self._require(
+            project_id=project_id,
+            merge_request_iid=merge_request_iid,
+            discussion_id=discussion_id,
+        )
+        url = self._mr_url(
+            project_id, merge_request_iid, f"/discussions/{discussion_id}"
+        )
+        current = self._session.get(url=url, headers=self.headers)
+        current.raise_for_status()
+        notes = [n for n in current.json().get("notes") or [] if n.get("resolvable")]
+        if notes and all(n.get("resolved") for n in notes):
+            return Response(response=current, data=current.json())
+        response = self._session.put(
+            url=url, headers=self.headers, json={"resolved": True}
+        )
+        response.raise_for_status()
+        return Response(response=response, data=response.json())
+
+    def create_merge_request_discussion_note(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+        discussion_id: str | None = None,
+        body: str | None = None,
+    ) -> Response:
+        """
+        Reply to a discussion of a merge request.
+
+        POST .../discussions/:discussion_id/notes. A body longer than
+        1,000,000 characters is refused before any call.
+        """
+        self._require(
+            project_id=project_id,
+            merge_request_iid=merge_request_iid,
+            discussion_id=discussion_id,
+            body=body,
+        )
+        if len(str(body)) > self.MAX_NOTE_CHARS:
+            raise ParameterError(
+                f"oversized: the note body exceeds {self.MAX_NOTE_CHARS} characters"
+            )
+        response = self._session.post(
+            url=self._mr_url(
+                project_id, merge_request_iid, f"/discussions/{discussion_id}/notes"
+            ),
+            headers=self.headers,
+            json={"body": body},
+        )
+        response.raise_for_status()
+        return Response(response=response, data=response.json())
+
+    def get_merge_request_pipelines(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> Response:
+        """
+        List the pipelines of a merge request.
+
+        GET /projects/:id/merge_requests/:iid/pipelines.
+        """
+        self._require(project_id=project_id, merge_request_iid=merge_request_iid)
+        params = {
+            k: v
+            for k, v in {"page": page, "per_page": per_page}.items()
+            if v is not None
+        }
+        response = self._session.get(
+            url=self._mr_url(project_id, merge_request_iid, "/pipelines"),
+            headers=self.headers,
+            params=params or None,
+        )
+        response.raise_for_status()
+        return Response(response=response, data=response.json())
+
+    def set_merge_request_auto_merge(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+        sha: str | None = None,
+    ) -> Response:
+        """
+        Set auto-merge (merge when the pipeline succeeds) for an expected head commit.
+
+        The tool declares ``owner_approval_required``: the SDK refuses a call
+        without ``approval_ref`` with code ``approval_required`` before this
+        method runs. A stale ``sha`` (GitLab 409) refuses with head_mismatch
+        and arms nothing.
+        """
+        self._require(
+            project_id=project_id, merge_request_iid=merge_request_iid, sha=sha
+        )
+        response = self._session.put(
+            url=self._mr_url(project_id, merge_request_iid, "/merge"),
+            headers=self.headers,
+            json={"merge_when_pipeline_succeeds": True, "sha": sha},
+        )
+        if response.status_code == 409:
+            raise ParameterError(
+                "head_mismatch: the merge request head differs from the expected sha"
+            )
+        response.raise_for_status()
+        return Response(response=response, data=MergeRequest(**response.json()))
+
+    def close_merge_request(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+    ) -> Response:
+        """
+        Close a merge request without merging it (destructive).
+
+        PUT .../merge_requests/:iid with state_event=close. A closed merge
+        request returns its state and writes nothing new.
+        """
+        self._require(project_id=project_id, merge_request_iid=merge_request_iid)
+        url = self._mr_url(project_id, merge_request_iid)
+        current = self._session.get(url=url, headers=self.headers)
+        current.raise_for_status()
+        if current.json().get("state") == "closed":
+            return Response(response=current, data=MergeRequest(**current.json()))
+        response = self._session.put(
+            url=url, headers=self.headers, json={"state_event": "close"}
+        )
+        response.raise_for_status()
+        return Response(response=response, data=MergeRequest(**response.json()))
+
+    def mark_merge_request_ready(
+        self,
+        *,
+        project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
+    ) -> Response:
+        """
+        Mark a draft merge request ready by removing the leading Draft marker.
+
+        Reads the title first; a merge request that is not a draft writes nothing.
+        """
+        self._require(project_id=project_id, merge_request_iid=merge_request_iid)
+        url = self._mr_url(project_id, merge_request_iid)
+        current = self._session.get(url=url, headers=self.headers)
+        current.raise_for_status()
+        title = str(current.json().get("title") or "")
+        ready = self._DRAFT_PREFIX.sub("", title, count=1)
+        if ready == title:
+            return Response(response=current, data=MergeRequest(**current.json()))
+        response = self._session.put(
+            url=url, headers=self.headers, json={"title": ready}
+        )
+        response.raise_for_status()
+        return Response(response=response, data=MergeRequest(**response.json()))
 
     def unapprove_merge_request(
         self,

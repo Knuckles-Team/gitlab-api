@@ -1020,6 +1020,7 @@ class GitLabApiProjects(GitLabApiBase):
         milestone: str | None = None,
         my_reaction_emoji: str | None = None,
         project_id: int | str | None = None,
+        merge_request_iid: int | str | None = None,
         search_exclude: str | None = None,
         order_by: str | None = None,
         reviewer_id: int | str | None = None,
@@ -1083,6 +1084,7 @@ class GitLabApiProjects(GitLabApiBase):
                 "milestone": milestone,
                 "my_reaction_emoji": my_reaction_emoji,
                 "project_id": project_id,
+                "merge_request_iid": merge_request_iid,
                 "search_exclude": search_exclude,
                 "order_by": order_by,
                 "reviewer_id": reviewer_id,
@@ -1118,11 +1120,11 @@ class GitLabApiProjects(GitLabApiBase):
             if v is not None
         }
         merge_request = MergeRequestModel(**kwargs)
-        if merge_request.project_id is None or merge_request.merge_request_iid is None:  # type: ignore
+        if merge_request.project_id is None or merge_request.merge_request_iid is None:
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{merge_request.project_id}/merge_requests/{merge_request.merge_request_iid}",  # type: ignore
+                url=f"{self.url}/projects/{merge_request.project_id}/merge_requests/{merge_request.merge_request_iid}",
                 headers=self.headers,
             )
             response.raise_for_status()

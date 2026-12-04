@@ -586,6 +586,60 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         ),
     ),
     ToolUseContract(
+        "deliver-a-merge-request",
+        description="Read review feedback, reply to and resolve discussions, mark ready, arm or close a merge request and normalize webhook events",
+        steps=(
+            ToolStep(
+                "gitlab_get_merge_request_discussions",
+                params=("project_id", "merge_request_iid", "page", "per_page"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_resolve_merge_request_discussion",
+                params=("project_id", "merge_request_iid", "discussion_id"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_create_merge_request_discussion_note",
+                params=("project_id", "merge_request_iid", "discussion_id", "body"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_get_merge_request_pipelines",
+                params=("project_id", "merge_request_iid", "page", "per_page"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_set_merge_request_auto_merge",
+                params=("project_id", "merge_request_iid", "sha"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_close_merge_request",
+                params=("project_id", "merge_request_iid"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_mark_merge_request_ready",
+                params=("project_id", "merge_request_iid"),
+                result=("result",),
+                refusals=(),
+            ),
+            ToolStep(
+                "gitlab_normalize_scm_event",
+                params=("headers", "body"),
+                result=("result",),
+                refusals=(),
+            ),
+        ),
+    ),
+    ToolUseContract(
         "land-a-merge-request",
         description="Approve, merge or auto-merge a merge request and clean up branches",
         steps=(
@@ -1742,6 +1796,21 @@ LINKS: tuple[SurfaceLink, ...] = (
         skills=("gitlab-merge-request-review",),
     ),
     SurfaceLink(
+        "deliver-a-merge-request",
+        tools=(
+            "gitlab_close_merge_request",
+            "gitlab_create_merge_request_discussion_note",
+            "gitlab_get_merge_request_discussions",
+            "gitlab_get_merge_request_pipelines",
+            "gitlab_mark_merge_request_ready",
+            "gitlab_normalize_scm_event",
+            "gitlab_resolve_merge_request_discussion",
+            "gitlab_set_merge_request_auto_merge",
+        ),
+        prompts=("gitlab-mcp-operator", "gitlab-mcp-release-manager"),
+        skills=("gitlab-merge-request-review",),
+    ),
+    SurfaceLink(
         "land-a-merge-request",
         tools=(
             "gitlab_accept_merge_request",
@@ -2017,6 +2086,7 @@ ROLES: tuple[BusinessRole, ...] = (
         tasks=(
             "create-a-merge-request",
             "review-a-merge-request",
+            "deliver-a-merge-request",
             "land-a-merge-request",
             "manage-approval-rules",
             "review-ci-results",

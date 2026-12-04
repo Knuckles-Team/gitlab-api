@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [27.3.26] - 2026-12-03
+
+### Added
+- Merge-request delivery tools: list discussions, resolve a discussion, reply to a discussion, list merge-request pipelines, set auto-merge for an expected head commit (owner approval required), close a merge request and mark a draft ready.
+- Change-proposal, review-thread, check-run and review records, and a webhook event normalizer registered with the shared-token scheme.
+- Review and ReviewThread ontology mappings; Job and MergeRequest map to PipelineJob and MergeRequest.
+- Tests bind R004, R005, R006, R007 and the default-content row.
+
+### Fixed
+- `get_project_merge_request` accepts `merge_request_iid`.
+
 ## [27.3.25] - 2026-12-03
 
 ### Changed

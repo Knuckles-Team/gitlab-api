@@ -1227,6 +1227,7 @@ class MergeRequestModel(BaseModel):
     - with_labels_details (bool): Include label details in the merge request.
     - with_merge_status_recheck (bool): Include merge status recheck in the merge request.
     - wip (str): Work in progress status for the merge request.
+    - merge_request_iid (Union[int, str]): Internal ID of the merge request.
     - title (str): Title of the merge request.
     - allow_collaboration (bool): Allow collaboration on the merge request.
     - allow_maintainer_to_push (bool): Allow maintainer to push to the merge request.
@@ -1262,6 +1263,7 @@ class MergeRequestModel(BaseModel):
     milestone: str | None = None
     my_reaction_emoji: str | None = None
     project_id: int | str | None = None
+    merge_request_iid: int | str | None = None
     search_exclude: str | None = None
     order_by: str | None = None
     reviewer_id: int | str | None = None

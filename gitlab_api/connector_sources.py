@@ -123,11 +123,11 @@ SCHEMA_MAPPINGS = {
     },
     "Job": {
         "field_sets": ["fields_1"],
-        "ontology_class": "Action",
+        "ontology_class": "PipelineJob",
     },
     "MergeRequest": {
         "field_sets": ["fields_1"],
-        "ontology_class": "PullRequest",
+        "ontology_class": "MergeRequest",
     },
     "Pipeline": {
         "field_sets": ["fields_1"],
@@ -140,6 +140,14 @@ SCHEMA_MAPPINGS = {
     "Project": {
         "field_sets": ["fields_1"],
         "ontology_class": "SoftwareProject",
+    },
+    "Review": {
+        "field_sets": ["fields_1"],
+        "ontology_class": "Review",
+    },
+    "ReviewThread": {
+        "field_sets": ["fields_1"],
+        "ontology_class": "ReviewThread",
     },
 }
 
@@ -188,5 +196,15 @@ RESOURCES = (
         "id_prefix": "project",
         "label": "Project",
         "name": "Project",
+    },
+    {
+        "id_prefix": "review",
+        "label": "Review",
+        "name": "Review",
+    },
+    {
+        "id_prefix": "reviewthread",
+        "label": "Review Thread",
+        "name": "ReviewThread",
     },
 )
