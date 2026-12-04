@@ -62,6 +62,19 @@ Read a merge request, its approvals, commits and discussions. Contract steps, in
 17. `gitlab_get_project_merge_requests`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after)
 18. `gitlab_merge_request_level_approvals`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
 
+### deliver-a-merge-request
+
+Read review feedback, reply to and resolve discussions, mark ready, arm or close a merge request and normalize webhook events. Contract steps, in order:
+
+1. `gitlab_get_merge_request_discussions`(project_id, merge_request_iid; optional page, per_page)
+2. `gitlab_resolve_merge_request_discussion`(project_id, merge_request_iid, discussion_id)
+3. `gitlab_create_merge_request_discussion_note`(project_id, merge_request_iid, discussion_id, body)
+4. `gitlab_get_merge_request_pipelines`(project_id, merge_request_iid; optional page, per_page)
+5. `gitlab_set_merge_request_auto_merge`(project_id, merge_request_iid; optional sha)
+6. `gitlab_close_merge_request`(project_id, merge_request_iid)
+7. `gitlab_mark_merge_request_ready`(project_id, merge_request_iid)
+8. `gitlab_normalize_scm_event`(headers, body)
+
 ### land-a-merge-request
 
 Approve, merge or auto-merge a merge request and clean up branches. Contract steps, in order:
