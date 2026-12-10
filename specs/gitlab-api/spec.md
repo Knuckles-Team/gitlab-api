@@ -2,6 +2,7 @@
 
 Owner: gitlab-api. Cross-repo IDs: SCION-SOURCE-INGEST-R004.19, SCION-SOURCE-INGEST-R004.21, ARBORA-OPS-R020.6.
 Component: Connector
+Part: conn.infra.gitlab-api — gitlab-api
 
 An operator syncs GitLab records into the knowledge graph. The connector declares which records it can ingest and which read-only tool pages them. It also serves one tool per GitLab API operation that autonomous delivery of a change proposal needs.
 
