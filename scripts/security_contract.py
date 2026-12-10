@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# ruff: noqa: I001 -- synchronized across repositories with different import policies
 """Execute bounded repository security hooks and validate their evidence.
 
 The reusable security workflow calls this module directly from the checked-out
@@ -604,9 +603,7 @@ def _classify_component(
     """Return "violation", "unknown", or "ok" for one SBOM component."""
 
     if not isinstance(component, dict):
-        raise SecurityContractError(
-            "software bill of materials component is invalid"
-        )
+        raise SecurityContractError("software bill of materials component is invalid")
     licenses, malformed = _component_licenses(component)
     if not licenses:
         return "violation" if malformed else "unknown"

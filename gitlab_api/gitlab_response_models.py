@@ -861,7 +861,7 @@ class Contributor(SecretSafeModel):
     __hash__ = object.__hash__
     base_type: str | None = Field(default="Contributor")
     name: str | None = Field(default=None, description="The name of the contributor.")
-    email: EmailStr | str = Field(  # type: ignore
+    email: EmailStr | str = Field(
         default=None, description="The email of the contributor."
     )
     commits: int | None = Field(
@@ -1979,7 +1979,7 @@ class ProjectConfig(SecretSafeModel):
     path_with_namespace: str | None = Field(
         default=None, description="Full path of the project including namespace"
     )
-    created_at: datetime = Field(  # type: ignore
+    created_at: datetime = Field(
         default=None, description="Creation timestamp of the project"
     )
     ci_job_token_scope_enabled: bool | None = Field(
@@ -2453,7 +2453,7 @@ class Webhook(SecretSafeModel):
     id: int | None = Field(
         default=None, description="Unique identifier for the webhook"
     )
-    url: HttpUrl | str = Field(  # type: ignore
+    url: HttpUrl | str = Field(
         default=None, description="The URL the webhook should target"
     )
     name: str | None = Field(default=None, description="Name of the webhook")
@@ -2525,7 +2525,7 @@ class Webhook(SecretSafeModel):
     url_variables: list[str] = Field(
         default_factory=list, description="List of URL variables for the webhook"
     )
-    created_at: datetime = Field(  # type: ignore
+    created_at: datetime = Field(
         default=None, description="Creation timestamp of the webhook"
     )
     resource_access_token_events: bool | None = Field(
@@ -3411,7 +3411,7 @@ class Rule(SecretSafeModel):
     __hash__ = object.__hash__
     base_type: str | None = Field(default="Rule")
     id: int | None = Field(default=None, description="Unique identifier for the rule")
-    created_at: datetime = Field(  # type: ignore
+    created_at: datetime = Field(
         default=None, description="Timestamp when the rule was created"
     )
     commit_committer_check: bool | None = Field(
@@ -3682,7 +3682,7 @@ class ToDo(SecretSafeModel):
     __hash__ = object.__hash__
     base_type: str | None = Field(default="ToDo")
     id: int | None = Field(default=None, description="To-do identifier")
-    project: Project = Field(  # type: ignore
+    project: Project = Field(
         default=None, description="Project associated with the to-do"
     )
     author: User | None = Field(default=None, description="Author of the to-do")
@@ -3693,12 +3693,12 @@ class ToDo(SecretSafeModel):
         default=None, description="Type of target referenced in the to-do"
     )
     target: Issue | None = Field(default=None, description="Target issue for the to-do")
-    target_url: HttpUrl | str = Field(  # type: ignore
+    target_url: HttpUrl | str = Field(
         default=None, description="URL pointing to the target of the to-do"
     )
     body: str | None = Field(default=None, description="Body text of the to-do")
     state: str | None = Field(default=None, description="State of the to-do")
-    created_at: datetime = Field(  # type: ignore
+    created_at: datetime = Field(
         default=None, description="Timestamp when the to-do was created"
     )
 
@@ -3751,7 +3751,7 @@ class Agent(SecretSafeModel):
     __hash__ = object.__hash__
     base_type: str | None = Field(default="Agent")
     id: int | None = Field(default=None, description="Agent identifier")
-    config_project: ProjectConfig = Field(  # type: ignore
+    config_project: ProjectConfig = Field(
         default=None, description="Configuration project associated with the agent"
     )
 
@@ -3765,10 +3765,10 @@ class Agents(SecretSafeModel):
         description="List of allowed agents",
     )
     job: Job | None = Field(default=None, description="Job associated with the agents")
-    pipeline: Pipeline = Field(  # type: ignore
+    pipeline: Pipeline = Field(
         default=None, description="Pipeline associated with the agents"
     )
-    project: Project = Field(  # type: ignore
+    project: Project = Field(
         default=None, description="Project associated with the agents"
     )
     user: User | None = Field(
@@ -3785,7 +3785,7 @@ class Response[T](BaseModel):
 
     model_config = ConfigDict(extra="allow", arbitrary_types_allowed=True)
     base_type: str | None = Field(default="Response")
-    response: requests.Response = Field(  # type: ignore
+    response: requests.Response = Field(
         default=None, description="The original requests.Response object", exclude=True
     )
     data: T | list[T] | None = Field(
@@ -3798,7 +3798,7 @@ class Response[T](BaseModel):
 
     @property
     def headers(self) -> dict | None:
-        return self.response.headers if self.response else None  # type: ignore
+        return self.response.headers if self.response else None
 
 
 class Snippet(SecretSafeModel):

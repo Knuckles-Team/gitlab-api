@@ -57,7 +57,9 @@ from pathlib import Path
 POSIX_ONLY_STDLIB_MODULES = ("fcntl", "termios", "pwd", "resource", "grp")
 
 
-def install_windows_simulation(blocked: tuple[str, ...] = POSIX_ONLY_STDLIB_MODULES) -> None:
+def install_windows_simulation(
+    blocked: tuple[str, ...] = POSIX_ONLY_STDLIB_MODULES,
+) -> None:
     """Make POSIX-only stdlib modules unimportable, as they are on Windows.
 
     Overrides ``builtins.__import__`` (rather than just deleting cache
@@ -95,7 +97,7 @@ def install_windows_simulation(blocked: tuple[str, ...] = POSIX_ONLY_STDLIB_MODU
     blocked_set = set(blocked)
     real_import = builtins.__import__
 
-    def _blocking_import(name, globals=None, locals=None, fromlist=(), level=0):  # noqa: A002
+    def _blocking_import(name, globals=None, locals=None, fromlist=(), level=0):
         top = name.split(".", 1)[0]
         if top in blocked_set:
             raise ModuleNotFoundError(
@@ -133,11 +135,20 @@ def discover_modules(package_name: str) -> tuple[list[str], list[tuple[str, str]
 
     def _on_walk_error(broken_name: str) -> None:
         exc = sys.exc_info()[1]
-        walk_failures.append((broken_name, f"{type(exc).__name__}: {exc}" if exc else "import failed while walking"))
+        walk_failures.append(
+            (
+                broken_name,
+                f"{type(exc).__name__}: {exc}"
+                if exc
+                else "import failed while walking",
+            )
+        )
 
     walkable_path = getattr(package, "__path__", None)
     if walkable_path is not None:
-        for info in pkgutil.walk_packages(walkable_path, prefix=f"{package_name}.", onerror=_on_walk_error):
+        for info in pkgutil.walk_packages(
+            walkable_path, prefix=f"{package_name}.", onerror=_on_walk_error
+        ):
             names.append(info.name)
     return sorted(names), walk_failures
 
@@ -154,7 +165,9 @@ def import_standalone_script(path: Path) -> None:
     would never see it. Raises on any import-time exception; the caller
     decides how to report it.
     """
-    spec = importlib.util.spec_from_file_location(f"_import_safety_script_check__{path.stem}", path)
+    spec = importlib.util.spec_from_file_location(
+        f"_import_safety_script_check__{path.stem}", path
+    )
     if spec is None or spec.loader is None:
         raise ImportError(f"could not build an import spec for {path}")
     module = importlib.util.module_from_spec(spec)
@@ -162,7 +175,9 @@ def import_standalone_script(path: Path) -> None:
 
 
 def _build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
         "--package",
         required=True,
@@ -208,7 +223,10 @@ def _walk_time_failures(
     # enumerable, so report them as failures even though we cannot name what
     # (if anything) they were individually hiding.
     return [
-        (name, f"{err} (package failed to import WHILE WALKING -- its children could not be enumerated at all)")
+        (
+            name,
+            f"{err} (package failed to import WHILE WALKING -- its children could not be enumerated at all)",
+        )
         for name, err in walk_failures
         if not _is_excluded(name, excluded)
     ]
@@ -280,7 +298,9 @@ def main() -> int:
     try:
         module_names, walk_failures = discover_modules(args.package)
     except Exception as exc:  # the package itself failed to import -- fatal
-        print(f"FATAL: could not import {args.package!r} at all: {type(exc).__name__}: {exc}")
+        print(
+            f"FATAL: could not import {args.package!r} at all: {type(exc).__name__}: {exc}"
+        )
         traceback.print_exc()
         return 1
 
@@ -289,7 +309,9 @@ def main() -> int:
 
     walk_failures_reported = _walk_time_failures(walk_failures, excluded)
     already_recorded = {name for name, _ in walk_failures_reported}
-    module_failures, module_checked = _check_module_imports(module_names, excluded, already_recorded)
+    module_failures, module_checked = _check_module_imports(
+        module_names, excluded, already_recorded
+    )
     script_failures, script_checked = _check_standalone_scripts(args.script, excluded)
 
     failures = walk_failures_reported + module_failures + script_failures

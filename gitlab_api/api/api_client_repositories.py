@@ -1994,7 +1994,7 @@ class GitLabApiRepositories(GitLabApiBase):
         try:
             response = self._session.post(
                 url=f"{self.url}/projects/{protected_branch.project_id}/protected_branches",
-                json=protected_branch.data,  # type: ignore
+                json=protected_branch.data,
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2092,7 +2092,7 @@ class GitLabApiRepositories(GitLabApiBase):
         try:
             response = self._session.patch(
                 url=f"{self.url}/projects/{protected_branch.project_id}/protected_branches/{protected_branch.branch}",
-                json=protected_branch.data,  # type: ignore
+                json=protected_branch.data,
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2266,11 +2266,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:  # type: ignore
+        if tag.project_id is None or tag.name is None:
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{tag.project_id}/repository/tags/{tag.name}",  # type: ignore
+                url=f"{self.url}/projects/{tag.project_id}/repository/tags/{tag.name}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2317,12 +2317,12 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:  # type: ignore
+        if tag.project_id is None or tag.name is None:
             raise MissingParameterError
         try:
             response = self._session.post(
                 url=f"{self.url}/projects/{tag.project_id}/repository/tags",
-                json=tag.data,  # type: ignore
+                json=tag.data,
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2369,11 +2369,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:  # type: ignore
+        if tag.project_id is None or tag.name is None:
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{tag.project_id}/repository/tags/{tag.name}",  # type: ignore
+                url=f"{self.url}/projects/{tag.project_id}/repository/tags/{tag.name}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2471,11 +2471,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:  # type: ignore
+        if tag.project_id is None or tag.name is None:
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{tag.project_id}/protected_tags/{tag.name}",  # type: ignore
+                url=f"{self.url}/projects/{tag.project_id}/protected_tags/{tag.name}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2522,12 +2522,12 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:  # type: ignore
+        if tag.project_id is None or tag.name is None:
             raise MissingParameterError
         try:
             response = self._session.post(
                 url=f"{self.url}/projects/{tag.project_id}/protected_tags",
-                json=tag.data,  # type: ignore
+                json=tag.data,
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2574,11 +2574,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:  # type: ignore
+        if tag.project_id is None or tag.name is None:
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{tag.project_id}/protected_tags/{tag.name}",  # type: ignore
+                url=f"{self.url}/projects/{tag.project_id}/protected_tags/{tag.name}",
                 headers=self.headers,
             )
             response.raise_for_status()

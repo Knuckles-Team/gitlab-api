@@ -32,7 +32,7 @@ token = os.environ.get("GITLAB_TOKEN", default="NA")
 
 @pytest.fixture
 def client():
-    return gitlab_api.Api(url=gitlab_url, token=token)  # type: ignore[attr-defined]
+    return gitlab_api.Api(url=gitlab_url, token=token)
 
 
 @pytest.mark.skipif(

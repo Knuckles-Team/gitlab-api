@@ -182,7 +182,7 @@ def test_input_model_validation_failures():
     # Test validate_bool_fields with invalid input
     with pytest.raises(ValidationError):
         # Stats must be a bool, so passing a string should fail on CommitModel
-        CommitModel(project_id="123", stats="invalid_bool")  # type: ignore
+        CommitModel(project_id="123", stats="invalid_bool")
 
     # Test passing invalid parameters to trigger parameter error in CRUD functions
     client = Api(url="http://gitlab.com", token="tok")
@@ -193,8 +193,6 @@ def test_input_model_validation_failures():
     with patch("requests.Session.get", return_value=mock_resp):
         with pytest.raises(ParameterError):
             client.get_projects(owned=True)
-
-
 
 
 @pytest.mark.anyio

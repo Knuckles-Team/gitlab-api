@@ -207,7 +207,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with branch data.
         """
-        BranchModel(project_id=project_id, search=search)  # type: ignore
+        BranchModel(project_id=project_id, search=search)
         query = """
         query ($fullPath: ID!, $search: String, $first: Int, $after: String) {
             project(fullPath: $fullPath) {
@@ -472,7 +472,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with tag data.
         """
-        TagModel(project_id=project_id)  # type: ignore
+        TagModel(project_id=project_id)
         query = """
         query ($fullPath: ID!, $search: String, $first: Int, $after: String) {
             project(fullPath: $fullPath) {
@@ -555,7 +555,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with deletion result.
         """
-        tag_model = TagModel(project_id=project_id, tag=tag)  # type: ignore
+        tag_model = TagModel(project_id=project_id, tag=tag)
         query = """
         mutation ($input: DestroyTagInput!) {
             destroyTag(input: $input) {
@@ -583,7 +583,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with tag data.
         """
-        TagModel(project_id=project_id, tag=tag)  # type: ignore
+        TagModel(project_id=project_id, tag=tag)
         query = """
         query ($fullPath: ID!, $tagName: String!) {
             project(fullPath: $fullPath) {
@@ -684,7 +684,7 @@ class GraphQL:
         Note:
             Uses branchRuleUpdate for tag patterns; full tag protection requires REST API.
         """
-        tag_model = TagModel(project_id=project_id, tag=name)  # type: ignore
+        tag_model = TagModel(project_id=project_id, tag=name)
         query = """
         mutation ($input: BranchRuleUpdateInput!) {
             branchRuleUpdate(input: $input) {
@@ -717,7 +717,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with unprotection result.
         """
-        tag_model = TagModel(project_id=project_id, tag=name)  # type: ignore
+        tag_model = TagModel(project_id=project_id, tag=name)
         query = """
         mutation ($input: BranchRuleUpdateInput!) {
             branchRuleUpdate(input: $input) {
@@ -1016,7 +1016,7 @@ class GraphQL:
             "input": {"noteableId": f"gid://gitlab/Commit/{commit_hash}", "body": note}
         }
         if path and line:
-            variables["input"]["position"] = {  # type: ignore
+            variables["input"]["position"] = {
                 "baseSha": commit_hash,
                 "startSha": commit_hash,
                 "headSha": commit_hash,
@@ -1109,7 +1109,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with merge request data.
         """
-        MergeRequestModel(project_id=project_id, state=state)  # type: ignore
+        MergeRequestModel(project_id=project_id, state=state)
         query = """
         query ($fullPath: ID!, $state: MergeRequestState, $authorUsername: String, $reviewerUsername: String, $first: Int, $after: String) {
             project(fullPath: $fullPath) {
@@ -1153,7 +1153,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with merge request data.
         """
-        MergeRequestModel(project_id=project_id, merge_request_iid=merge_request_iid)  # type: ignore
+        MergeRequestModel(project_id=project_id, merge_request_iid=merge_request_iid)
         query = """
         query ($fullPath: ID!, $iid: String!) {
             project(fullPath: $fullPath) {
@@ -1300,7 +1300,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with close result.
         """
-        MergeRequestModel(project_id=project_id, merge_request_iid=merge_request_iid)  # type: ignore
+        MergeRequestModel(project_id=project_id, merge_request_iid=merge_request_iid)
         query = """
         mutation ($input: MergeRequestUpdateInput!) {
             mergeRequestUpdate(input: $input) {
@@ -1343,7 +1343,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with merge result.
         """
-        MergeRequestModel(project_id=project_id, merge_request_iid=merge_request_iid)  # type: ignore
+        MergeRequestModel(project_id=project_id, merge_request_iid=merge_request_iid)
         query = """
         mutation ($input: MergeRequestAcceptInput!) {
             mergeRequestAccept(input: $input) {
@@ -1458,7 +1458,7 @@ class GraphQL:
         """
         variables_dict = {"input": {"projectPath": str(project_id), "ref": ref}}
         if variables:
-            variables_dict["input"]["variables"] = variables  # type: ignore
+            variables_dict["input"]["variables"] = variables
         return self.execute_gql(query, variables=variables_dict)
 
     @require_auth
@@ -1559,7 +1559,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with pipeline schedule data.
         """
-        PipelineScheduleModel(project_id=project_id)  # type: ignore
+        PipelineScheduleModel(project_id=project_id)
         query = """
         query ($fullPath: ID!, $first: Int, $after: String) {
             project(fullPath: $fullPath) {
@@ -1597,7 +1597,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with pipeline schedule data.
         """
-        PipelineScheduleModel(project_id=project_id)  # type: ignore
+        PipelineScheduleModel(project_id=project_id)
         query = """
         query ($fullPath: ID!, $id: CiPipelineScheduleID!) {
             project(fullPath: $fullPath) {
@@ -1640,7 +1640,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with created pipeline schedule data.
         """
-        PipelineScheduleModel(project_id=project_id, ref=ref)  # type: ignore
+        PipelineScheduleModel(project_id=project_id, ref=ref)
         query = """
         mutation ($input: PipelineScheduleCreateInput!) {
             pipelineScheduleCreate(input: $input) {
@@ -1896,18 +1896,18 @@ class GraphQL:
         """
         variables = {"first": first}
         if ids:
-            variables["ids"] = [  # type: ignore
+            variables["ids"] = [
                 f"gid://gitlab/Project/{id}" if isinstance(id, int) else id
                 for id in ids
             ]
         if full_paths:
             if len(full_paths) > 50:
                 raise ParameterError("Cannot provide more than 50 full paths")
-            variables["fullPaths"] = full_paths  # type: ignore
+            variables["fullPaths"] = full_paths
         if search:
-            variables["search"] = search  # type: ignore
+            variables["search"] = search
         if after:
-            variables["after"] = after  # type: ignore
+            variables["after"] = after
         return self.execute_gql(query, variables=variables)
 
     @require_auth
@@ -2246,9 +2246,9 @@ class GraphQL:
         """
         variables = {"first": first}
         if search:
-            variables["search"] = search  # type: ignore
+            variables["search"] = search
         if after:
-            variables["after"] = after  # type: ignore
+            variables["after"] = after
         return self.execute_gql(query, variables=variables)
 
     @require_auth
@@ -2656,7 +2656,7 @@ class GraphQL:
         Note:
             Some filters (e.g., author_username, milestone) are not fully supported in GitLab GraphQL.
         """
-        IssueModel(project_id=project_id)  # type: ignore
+        IssueModel(project_id=project_id)
         query = """
         query ($fullPath: ID!, $state: IssueState, $labels: [String!], $authorUsername: String, $assigneeUsernames: [String!], $search: String, $first: Int, $after: String) {
             project(fullPath: $fullPath) {
@@ -2678,11 +2678,11 @@ class GraphQL:
         if state:
             variables["state"] = state
         if labels:
-            variables["labels"] = labels  # type: ignore
+            variables["labels"] = labels
         if author_username:
             variables["authorUsername"] = author_username
         if assignee_username:
-            variables["assigneeUsernames"] = [assignee_username]  # type: ignore
+            variables["assigneeUsernames"] = [assignee_username]
         if search:
             variables["search"] = search
         if after:
@@ -2701,7 +2701,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with issue data.
         """
-        IssueModel(project_id=project_id)  # type: ignore
+        IssueModel(project_id=project_id)
         query = """
         query ($fullPath: ID!, $iid: String!) {
             project(fullPath: $fullPath) {
@@ -2736,7 +2736,7 @@ class GraphQL:
         Returns:
             Dict[str, Any]: Raw GraphQL response with created issue data.
         """
-        IssueModel(project_id=project_id)  # type: ignore
+        IssueModel(project_id=project_id)
         query = """
         mutation ($input: IssueCreateInput!) {
             issueCreate(input: $input) {
@@ -2834,7 +2834,7 @@ class GraphQL:
     @require_auth
     def get_to_dos(
         self,
-        project_id: int | str = None,  # type: ignore
+        project_id: int | str = None,
         state: str | None = None,
         type: str | None = None,
         first: int | None = 20,
@@ -2875,11 +2875,11 @@ class GraphQL:
         """
         variables = {"first": first}
         if state:
-            variables["state"] = state.upper()  # type: ignore
+            variables["state"] = state.upper()
         if type:
-            variables["type"] = type.upper()  # type: ignore
+            variables["type"] = type.upper()
         if after:
-            variables["after"] = after  # type: ignore
+            variables["after"] = after
         return self.execute_gql(query, variables=variables)
 
     @require_auth
@@ -3118,9 +3118,9 @@ class GraphQL:
         """
         variables = {"first": first}
         if search:
-            variables["search"] = search  # type: ignore
+            variables["search"] = search
         if after:
-            variables["after"] = after  # type: ignore
+            variables["after"] = after
         return self.execute_gql(query, variables=variables)
 
     @require_auth
@@ -3183,9 +3183,9 @@ class GraphQL:
         """
         variables = {"first": first}
         if search:
-            variables["search"] = search  # type: ignore
+            variables["search"] = search
         if after:
-            variables["after"] = after  # type: ignore
+            variables["after"] = after
         return self.execute_gql(query, variables=variables)
 
     @require_auth

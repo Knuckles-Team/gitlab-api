@@ -81,7 +81,7 @@ class PrepErrorCode(StrEnum):
     FIELD_LIMIT = "field_limit"
     PAGE_LIMIT = "page_too_large"
     RECORD_LIMIT = "record_limit"
-    SECRET = "sensitive_payload"  # nosec B105  # sanitizer:ignore - enum value naming a refusal reason, not a credential
+    SENSITIVE_PAYLOAD = "sensitive_payload"
     TEXT_LIMIT = "text_limit"
     DUPLICATE_ID = "duplicate_id"
     PATH_ABUSE = "path_or_url_abuse"
@@ -728,7 +728,7 @@ class ExistingNativeCommitter:
                     [dict(relationship) for relationship in relationships],
                 )
             )
-        except Exception as exc:  # noqa: BLE001 - never leak engine details
+        except Exception as exc:  # never leak engine details
             raise ConnectorCommitError from exc
         return _commit_result(result)
 
@@ -894,7 +894,9 @@ def _cursor_digest(cursor: str | None) -> str | None:
     except ValueError as exc:
         raise PrepError(PrepErrorCode.INVALID_PAYLOAD, "cursor is not bounded") from exc
     if any(pattern.search(cursor) for pattern in _SECRET_VALUE):
-        raise PrepError(PrepErrorCode.SECRET, "secret-bearing cursor rejected")
+        raise PrepError(
+            PrepErrorCode.SENSITIVE_PAYLOAD, "secret-bearing cursor rejected"
+        )
     return _digest(cursor)
 
 
@@ -914,7 +916,9 @@ def _walk_payload(value: object, path: str = "") -> Sequence[tuple[str, object]]
 
 def _check_field_path_not_secret(path: str) -> None:
     if _SECRET_FIELD.search(path):
-        raise PrepError(PrepErrorCode.SECRET, "secret-bearing payload rejected")
+        raise PrepError(
+            PrepErrorCode.SENSITIVE_PAYLOAD, "secret-bearing payload rejected"
+        )
 
 
 def _check_field_value_bounds(value: object, limits: PrepLimits) -> None:
@@ -923,7 +927,9 @@ def _check_field_value_bounds(value: object, limits: PrepLimits) -> None:
     if len(value) > limits.max_text_length:
         raise PrepError(PrepErrorCode.TEXT_LIMIT, "record text exceeds the bound")
     if any(pattern.search(value) for pattern in _SECRET_VALUE):
-        raise PrepError(PrepErrorCode.SECRET, "secret-bearing payload rejected")
+        raise PrepError(
+            PrepErrorCode.SENSITIVE_PAYLOAD, "secret-bearing payload rejected"
+        )
 
 
 def _check_payload_bounds(payload: object, limits: PrepLimits) -> None:
@@ -1530,7 +1536,7 @@ class ConnectorPrep:
             return _commit_result(commit)
         except ConnectorCommitError:
             raise
-        except Exception as exc:  # noqa: BLE001 - no raw engine detail
+        except Exception as exc:  # no raw engine detail
             raise ConnectorCommitError from exc
 
     def _build_committed_outcomes(

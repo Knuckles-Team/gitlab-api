@@ -174,7 +174,7 @@ class CommitModel(BaseModel):
     report_type: str | None = None
     rule_type: str | None = None
     user_ids: list | None = None
-    user_ids: list | None = None  # type: ignore
+    user_ids: list | None = None
     since: str | None = None
     until: str | None = None
     all: bool | None = None
@@ -577,13 +577,13 @@ class DeployTokenModel(BaseModel):
     The class includes field_validator functions for specific attribute validations.
     """
 
-    project_id: int | str | None = None  # type: ignore
+    project_id: int | str | None = None
     group_id: int | str | None = None
     token: str | None = None
     name: str | None = None
     expires_at: str | None = None
     username: str | None = None
-    username: str | None = None  # type: ignore
+    username: str | None = None
     scopes: str | None = None
     api_parameters: dict | None = Field(description="API Parameters", default=None)
     max_pages: int | None = Field(
@@ -689,7 +689,7 @@ class GroupModel(BaseModel):
     The class includes field_validator functions for specific attribute validations.
     """
 
-    group_id: int | str | None = Field(description="The group ID.", default=None)  # type: ignore
+    group_id: int | str | None = Field(description="The group ID.", default=None)
     name: str | None = Field(description="The name of the group.", default=None)
     path: str | None = Field(description="The path of the group.", default=None)
     auto_devops_enabled: bool | None = Field(
