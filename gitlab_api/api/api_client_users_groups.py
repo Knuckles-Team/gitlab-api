@@ -146,11 +146,11 @@ class GitLabApiUsersGroups(GitLabApiBase):
             if v is not None
         }
         deploy_token = DeployTokenModel(**kwargs)
-        if deploy_token.group_id is None or deploy_token.deploy_token_id is None:  # type: ignore
+        if deploy_token.group_id is None or deploy_token.deploy_token_id is None:
             raise MissingParameterError("group_id and deploy_token_id are required")
         try:
             response = self._session.get(
-                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens/{deploy_token.deploy_token_id}",  # type: ignore
+                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens/{deploy_token.deploy_token_id}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -276,11 +276,11 @@ class GitLabApiUsersGroups(GitLabApiBase):
             if v is not None
         }
         deploy_token = DeployTokenModel(**kwargs)
-        if deploy_token.group_id is None or deploy_token.deploy_token_id is None:  # type: ignore
+        if deploy_token.group_id is None or deploy_token.deploy_token_id is None:
             raise MissingParameterError("group_id and deploy_token_id are required")
         try:
             response = self._session.delete(
-                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens/{deploy_token.deploy_token_id}",  # type: ignore
+                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens/{deploy_token.deploy_token_id}",
                 headers=self.headers,
             )
             response.raise_for_status()

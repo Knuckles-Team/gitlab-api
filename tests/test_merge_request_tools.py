@@ -33,7 +33,7 @@ from tests.gitlab_replies import (
 
 @pytest.fixture
 def api():
-    return gitlab_api.Api(url=BASE, token="t")  # type: ignore[attr-defined]
+    return gitlab_api.Api(url=BASE, token="t")
 
 
 def _proposal() -> ChangeProposalRef:

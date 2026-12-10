@@ -4,7 +4,6 @@ The SDK serves this declaration as the connector's surface ontology and checks i
 against the served tools, prompts and skills (SCION-CONNECTOR-CONTROL-R916).
 """
 
-# ruff: noqa: E501
 from __future__ import annotations
 
 from scion_sdk.surface_contracts import (

@@ -32,7 +32,7 @@ def request_timeout() -> float:
 class _TimeoutSession(requests.Session):
     """A session whose calls carry a timeout unless the caller sets one."""
 
-    def request(self, *args: Any, **kwargs: Any):  # type: ignore[override]
+    def request(self, *args: Any, **kwargs: Any):
         if kwargs.get("timeout") is None:
             kwargs["timeout"] = request_timeout()
         return super().request(*args, **kwargs)
@@ -159,11 +159,11 @@ class GitLabApiBase:
         import copy
 
         local_model = copy.copy(model)
-        local_model.page = page  # type: ignore
-        local_model.model_post_init(local_model)  # type: ignore
+        local_model.page = page
+        local_model.model_post_init(local_model)
         response = self._session.get(
             url=f"{self.url}{endpoint}",
-            params=local_model.api_parameters,  # type: ignore
+            params=local_model.api_parameters,
             headers=header,
         )
         page_data = response.json()
@@ -175,7 +175,7 @@ class GitLabApiBase:
         """Fetch page 1 and report the total page count GitLab returns for the query."""
         response = self._session.get(
             url=f"{self.url}{initial_endpoint}",
-            params=model.api_parameters,  # type: ignore
+            params=model.api_parameters,
             headers=headers_to_use[0],
         )
         total_pages = int(response.headers.get("X-Total-Pages", 1))
@@ -196,10 +196,10 @@ class GitLabApiBase:
         # Fetch all pages by default (max up to 10) if max_pages is None, 0, or unset
         current = getattr(model, "max_pages", None)
         if not current:
-            model.max_pages = min(total_pages, 10)  # type: ignore
+            model.max_pages = min(total_pages, 10)
         elif current > total_pages:
-            model.max_pages = total_pages  # type: ignore
-        return model.max_pages  # type: ignore
+            model.max_pages = total_pages
+        return model.max_pages
 
     def _fetch_remaining_pages(
         self, initial_endpoint: str, model: T, headers_to_use: list[dict]
@@ -211,13 +211,13 @@ class GitLabApiBase:
         with ThreadPoolExecutor(max_workers=len(headers_to_use)) as executor:
             future_to_page = {
                 executor.submit(
-                    self._fetch_next_page,  # type: ignore[arg-type]
+                    self._fetch_next_page,
                     initial_endpoint,
                     model,
                     headers_to_use[header_idx % len(headers_to_use)],
                     page,
                 ): page
-                for header_idx, page in enumerate(range(2, model.max_pages + 1))  # type: ignore
+                for header_idx, page in enumerate(range(2, model.max_pages + 1))
             }
             for future in as_completed(future_to_page):
                 try:

@@ -41,7 +41,7 @@ def _from_shared_config() -> list[GitLabInstance]:
     """Read the structured `GITLAB_INSTANCES` JSON list through the SDK settings."""
     try:
         raw = setting("GITLAB_INSTANCES", []) or []
-    except Exception:  # noqa: BLE001 - config optional; fall back to env
+    except Exception:  # config optional; fall back to env
         return []
     out: list[GitLabInstance] = []
     for item in raw:

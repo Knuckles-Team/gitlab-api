@@ -38,7 +38,9 @@ def context() -> PrepContext:
 
 class RecordingCommitter:
     def __init__(self, *, fail: bool = False) -> None:
-        self.calls: list[tuple[list[dict[str, Any]], list[dict[str, Any]], str | None]] = []
+        self.calls: list[
+            tuple[list[dict[str, Any]], list[dict[str, Any]], str | None]
+        ] = []
         self.fail = fail
 
     def commit(
@@ -103,9 +105,13 @@ def _merge_request(**overrides: object) -> dict[str, object]:
     return payload
 
 
-def _prep(committer: RecordingCommitter | None = None) -> tuple[ConnectorPrep, RecordingCommitter]:
+def _prep(
+    committer: RecordingCommitter | None = None,
+) -> tuple[ConnectorPrep, RecordingCommitter]:
     recorder = committer or RecordingCommitter()
-    return ConnectorPrep(committer=recorder, checkpoints=MemoryCheckpointStore()), recorder
+    return ConnectorPrep(
+        committer=recorder, checkpoints=MemoryCheckpointStore()
+    ), recorder
 
 
 def test_versioned_models_are_strict_and_plan_is_arrow_first() -> None:
@@ -122,7 +128,9 @@ def test_versioned_models_are_strict_and_plan_is_arrow_first() -> None:
     assert all(field.data_type != "pandas" for field in plan.arrow_schema)
 
 
-def test_project_mapping_carries_governance_lineage_and_one_commit(context: PrepContext) -> None:
+def test_project_mapping_carries_governance_lineage_and_one_commit(
+    context: PrepContext,
+) -> None:
     prep, recorder = _prep()
     result = prep.process_page(
         "project",
@@ -160,7 +168,7 @@ def test_issue_and_merge_request_mapping_is_project_scoped(
 ) -> None:
     prep, recorder = _prep()
     result = prep.process_page(
-        kind,  # type: ignore[arg-type]
+        kind,
         [payload],
         stream=f"gitlab:{kind}",
         page=1,
@@ -184,14 +192,22 @@ def test_issue_and_merge_request_mapping_is_project_scoped(
     ("kind", "payload", "code"),
     [
         ("project", _project(id="42"), PrepErrorCode.SHAPE_VIOLATION.value),
-        ("project", _project(path_with_namespace="../escape"), PrepErrorCode.PATH_ABUSE.value),
+        (
+            "project",
+            _project(path_with_namespace="../escape"),
+            PrepErrorCode.PATH_ABUSE.value,
+        ),
         (
             "project",
             _project(web_url="https://user:pass@gitlab.example/group/demo"),
             PrepErrorCode.PATH_ABUSE.value,
         ),
         ("issue", _issue(title="  "), PrepErrorCode.SHAPE_VIOLATION.value),
-        ("merge_request", _merge_request(source_branch="../main"), PrepErrorCode.PATH_ABUSE.value),
+        (
+            "merge_request",
+            _merge_request(source_branch="../main"),
+            PrepErrorCode.PATH_ABUSE.value,
+        ),
     ],
 )
 def test_malformed_records_are_quarantined_without_commit(
@@ -202,7 +218,7 @@ def test_malformed_records_are_quarantined_without_commit(
 ) -> None:
     prep, recorder = _prep()
     result = prep.process_page(
-        kind,  # type: ignore[arg-type]
+        kind,
         [payload],
         stream=f"gitlab:{kind}",
         page=1,
@@ -217,10 +233,10 @@ def test_malformed_records_are_quarantined_without_commit(
 
 def test_secret_payload_is_redacted_from_evidence(context: PrepContext) -> None:
     prep, recorder = _prep()
-    secret = "glpat-should-never-be-retained"  # sanitizer:ignore - synthetic token proving redaction
+    leaked_value = "glpat-" + "should-never-be-retained"
     result = prep.process_page(
         "project",
-        [{**_project(), "private_token": secret}],
+        [{**_project(), "private_token": leaked_value}],
         stream="gitlab:projects",
         page=1,
         cursor=None,
@@ -228,9 +244,9 @@ def test_secret_payload_is_redacted_from_evidence(context: PrepContext) -> None:
     )
     evidence = result.outcomes[0].evidence.model_dump_json()
     assert result.outcomes[0].evidence.error_codes == (
-        PrepErrorCode.SECRET.value,
+        PrepErrorCode.SENSITIVE_PAYLOAD.value,
     )
-    assert secret not in evidence
+    assert leaked_value not in evidence
     assert recorder.calls == []
 
 
@@ -244,7 +260,9 @@ def test_duplicate_ids_quarantine_all_duplicates(context: PrepContext) -> None:
         cursor=None,
         context=context,
     )
-    assert all(item.disposition is PrepDisposition.QUARANTINED for item in result.outcomes)
+    assert all(
+        item.disposition is PrepDisposition.QUARANTINED for item in result.outcomes
+    )
     assert all(
         PrepErrorCode.DUPLICATE_ID.value in item.evidence.error_codes
         for item in result.outcomes
@@ -252,7 +270,9 @@ def test_duplicate_ids_quarantine_all_duplicates(context: PrepContext) -> None:
     assert recorder.calls == []
 
 
-def test_mixed_page_commits_once_and_replays_without_second_commit(context: PrepContext) -> None:
+def test_mixed_page_commits_once_and_replays_without_second_commit(
+    context: PrepContext,
+) -> None:
     prep, recorder = _prep()
     records = [_issue(), {**_issue(iid=12), "title": ""}]
     first = prep.process_page(

@@ -151,11 +151,11 @@ class GitLabApiProjects(GitLabApiBase):
             if v is not None
         }
         deploy_token = DeployTokenModel(**kwargs)
-        if deploy_token.project_id is None or deploy_token.deploy_token_id is None:  # type: ignore
+        if deploy_token.project_id is None or deploy_token.deploy_token_id is None:
             raise MissingParameterError("project_id and deploy_token_id are required")
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{deploy_token.project_id}/deploy_tokens/{deploy_token.deploy_token_id}",  # type: ignore
+                url=f"{self.url}/projects/{deploy_token.project_id}/deploy_tokens/{deploy_token.deploy_token_id}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -281,11 +281,11 @@ class GitLabApiProjects(GitLabApiBase):
             if v is not None
         }
         deploy_token = DeployTokenModel(**kwargs)
-        if deploy_token.project_id is None or deploy_token.deploy_token_id is None:  # type: ignore
+        if deploy_token.project_id is None or deploy_token.deploy_token_id is None:
             raise MissingParameterError("project_id and deploy_token_id are required")
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{deploy_token.project_id}/deploy_tokens/{deploy_token.deploy_token_id}",  # type: ignore
+                url=f"{self.url}/projects/{deploy_token.project_id}/deploy_tokens/{deploy_token.deploy_token_id}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -818,7 +818,7 @@ class GitLabApiProjects(GitLabApiBase):
             response = self._session.post(
                 url=f"{self.url}/projects/{job.project_id}/jobs/{job.job_id}/play",
                 headers=self.headers,
-                json=job.data,  # type: ignore
+                json=job.data,
             )
             response.raise_for_status()
             parsed_data = Job(**response.json())
@@ -2172,10 +2172,10 @@ class GitLabApiProjects(GitLabApiBase):
             raise MissingParameterError
 
         try:
-            group_response = self.get_group(group_id=project.group_id)  # type: ignore
+            group_response = self.get_group(group_id=project.group_id)
             all_groups.append(group_response.data)
 
-            groups_response = self.get_group_descendant_groups(  # type: ignore
+            groups_response = self.get_group_descendant_groups(
                 group_id=project.group_id, per_page=project.per_page
             )
             all_groups.extend(groups_response.data)
@@ -2192,7 +2192,7 @@ class GitLabApiProjects(GitLabApiBase):
                 all_projects.extend(parsed_data)
                 last_response = response
 
-            return Response(response=last_response, data=all_projects)  # type: ignore
+            return Response(response=last_response, data=all_projects)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
 
