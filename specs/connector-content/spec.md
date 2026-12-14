@@ -66,3 +66,28 @@ The `gitlab-mcp` server serves its packaged skills, prompts and ontology to any 
 | FR-003 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The gitlab-api connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which served merge request records reference a branch through the targetsBranch link?
+
+- Join keys: the served merge request identity and the branch it references through targetsBranch.
+- OWL: core:MergeRequest :targetsBranch core:Branch.
+- SHACL: every served merge request that follows targetsBranch resolves to a declared core:Branch.
+- UQL: SELECT ?d ?c WHERE { ?d a core:MergeRequest ; gitlab:targetsBranch ?c . ?c a core:Branch }.
+
+### CQ-2 Which served pipeline records reference a job through the hasJob link?
+
+- Join keys: the served pipeline identity and the job it references through hasJob.
+- OWL: swarm:Pipeline :hasJob core:Job.
+- SHACL: every served pipeline that follows hasJob resolves to a declared core:Job.
+- UQL: SELECT ?d ?c WHERE { ?d a swarm:Pipeline ; gitlab:hasJob ?c . ?c a core:Job }.
+
+### CQ-3 Which served job records reference a runner through the ranOnRunner link?
+
+- Join keys: the served job identity and the runner it references through ranOnRunner.
+- OWL: core:Job :ranOnRunner core:Runner.
+- SHACL: every served job that follows ranOnRunner resolves to a declared core:Runner.
+- UQL: SELECT ?d ?c WHERE { ?d a core:Job ; gitlab:ranOnRunner ?c . ?c a core:Runner }.
