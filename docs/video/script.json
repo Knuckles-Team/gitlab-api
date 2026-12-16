@@ -1,0 +1,37 @@
+{
+  "topic": "gitlab-api — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Gitlab Api is a production-grade Agent and Model Context Protocol (MCP) server designed to interface directly with GitLab API + MCP Server."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "gitlab-api serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Consolidated Action-Routed MCP Tools: Minimizes token overhead and eliminates tool bloat in LLM contexts by grouping methods into optimized, togglable tool modules."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "This server use dynamic Action-Routed tools to optimize token overhead and maximize IDE compatibility."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "PROJECTSTOOL, MERGE_REQUESTSTOOL, PIPELINESTOOL, GRAPHQLTOOL, CUSTOM_APITOOL)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Enterprise-Grade Security: Complete support for Eunomia policies, OIDC token delegation, and granular execution context tracking."
+    }
+  ]
+}

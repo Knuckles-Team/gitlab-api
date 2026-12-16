@@ -91,3 +91,5 @@ The gitlab-api connector's served record classes join with the classes other fle
 - OWL: core:Job :ranOnRunner core:Runner.
 - SHACL: every served job that follows ranOnRunner resolves to a declared core:Runner.
 - UQL: SELECT ?d ?c WHERE { ?d a core:Job ; gitlab:ranOnRunner ?c . ?c a core:Runner }.
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-GITLAB-API-CONNECTOR-CONTENT-R012; it resolves against pipelines' main when its hosting PR merges).
