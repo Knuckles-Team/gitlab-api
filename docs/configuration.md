@@ -20,6 +20,52 @@ skill whose certification or tool-schema fingerprint does not match the
 installed package. Use the compact/intent-oriented tool surface for delegated
 agents; expose verbose per-operation tools only for compatibility or debugging.
 
+## GitLab connection settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `GITLAB_URL` | `https://gitlab.com` | Base URL of the GitLab instance. |
+| `GITLAB_TOKEN` | unset | Personal, project or group access token. |
+| `GITLAB_TLS_PROFILE` | unset | Optional named TLS profile; certificate verification stays mandatory. |
+| `GITLAB_REQUEST_TIMEOUT` | `30` | Seconds every GitLab REST call may take. |
+| `GITLAB_INSTANCES` | unset | JSON list of named GitLab instances (see below). |
+
+### Several GitLab instances
+
+When `GITLAB_INSTANCES` is set, the connector is multi-tenant. It is a JSON list
+and each entry has a `url` plus optional `name` (defaults to the host of the
+URL), `token` and `tls_profile`:
+
+```json
+[
+  {"name": "main", "url": "https://gitlab.example.com", "token": "<token>"},
+  {"name": "other", "url": "https://gitlab.example.org", "tls_profile": "<profile>"}
+]
+```
+
+`get_client(instance="main")` selects an instance by name, a bare URL is also
+accepted, and an unset instance resolves to the first configured one. The token
+resolves from the instance entry, then `GITLAB_TOKEN`. Naming an instance that
+is not configured is an error. When `GITLAB_INSTANCES` is empty the connector
+uses `GITLAB_URL` and `GITLAB_TOKEN`; a single-host instance is only listed
+when a token is set.
+
+The tools `gitlab_instances_list` and `gitlab_instances_get` show the
+configured instances (name, URL, whether a token and a TLS profile are set)
+and never return tokens. Both are filtered to the instances the calling
+identity is entitled to; a caller who names an instance they are not entitled
+to is denied.
+
+### Token delegation
+
+Instead of a fixed token, the connector can exchange the verified caller's
+token for a downstream GitLab token (OIDC token exchange, RFC 8693). Enable it
+with `ENABLE_DELEGATION`; the exchange endpoint, client and audience come from
+the shared delegation settings (`OIDC_TOKEN_URL`, `OIDC_CLIENT_ID`,
+`OIDC_CLIENT_SECRET_REF`, `AUDIENCE`, `DELEGATED_SCOPES`). A request with no
+verified caller token fails with a login-required error rather than falling
+back to the fixed token.
+
 ## Runtime values and secrets
 
 - Supply service endpoints, tenant identifiers, credentials, and model keys
