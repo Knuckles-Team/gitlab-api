@@ -1,683 +1,99 @@
-# Gitlab Api
-## CLI or API | MCP
+# GitLab
 
-![PyPI - Version](https://img.shields.io/pypi/v/gitlab-api)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-![PyPI - Downloads](https://img.shields.io/pypi/dd/gitlab-api)
-![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/gitlab-api)
-![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/gitlab-api)
-![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/gitlab-api)
-![PyPI - License](https://img.shields.io/pypi/l/gitlab-api)
-![GitHub](https://img.shields.io/github/license/Knuckles-Team/gitlab-api)
-![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/gitlab-api)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/gitlab-api)
-![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/gitlab-api)
-![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/gitlab-api)
-![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/gitlab-api)
-![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/gitlab-api)
-![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/gitlab-api)
-![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/gitlab-api)
-![PyPI - Wheel](https://img.shields.io/pypi/wheel/gitlab-api)
-![PyPI - Implementation](https://img.shields.io/pypi/implementation/gitlab-api)
+[Pages](https://knuckles-team.github.io/gitlab-api/) | [Canopy](https://knuckles-team.github.io/architecture/#repo=gitlab-api) | [Organization](https://knuckles-team.github.io/)
 
-> **Documentation** — Installation, deployment, and usage across the API, CLI, MCP,
-> and A2A agent interfaces are maintained in the
-> [official documentation](https://knuckles-team.github.io/gitlab-api/).
+[![PyPI](https://img.shields.io/pypi/v/gitlab-api)](https://pypi.org/project/gitlab-api/) [![License](https://img.shields.io/pypi/l/gitlab-api)](LICENSE) [![CI](https://github.com/Knuckles-Team/gitlab-api/actions/workflows/connector.yml/badge.svg)](https://github.com/Knuckles-Team/gitlab-api/actions/workflows/connector.yml)
 
----
+Work with GitLab projects, merge requests, issues, pipelines, runners, environments and releases, with merges and deletes refused until you confirm them.
 
-## Overview
+## What you can ask
 
-**Gitlab Api** is a production-grade Agent and Model Context Protocol (MCP) server designed to interface directly with GitLab API + MCP Server.
+- Which merge requests are open in my group, and which of them have a failing pipeline?
+- Show me the log of the last failed job of the main pipeline and retry that job.
+- Create an issue titled 'Update the runbook' with the label docs and a milestone for next month.
 
----
-
-## Key Features
-
-- **Consolidated Action-Routed MCP Tools:** Minimizes token overhead and eliminates tool bloat in LLM contexts by grouping methods into optimized, togglable tool modules.
-- **Enterprise-Grade Security:** Complete support for Eunomia policies, OIDC token delegation, and granular execution context tracking.
-- **Native Telemetry & Tracing:** Out-of-the-box OpenTelemetry exports and native Langfuse tracing.
-
----
-
-## CLI or API
-
-This agent wraps the GitLab API + MCP Server API. The operator can interact with it programmatically or via its integrated execution entrypoints.
-
-Detailed instructions on how to use the underlying API wrappers, extended schema bindings, and developer SDK references are maintained in [docs/index.md](docs/index.md).
-
----
-
-## MCP
-
-This server use dynamic Action-Routed tools to optimize token overhead and maximize IDE compatibility.
-
-### Tool surface
-
-Every GitLab operation is one typed tool (`gitlab_get_branches`, `gitlab_create_merge_request`, ...) with explicit parameters. There are no action-routed tools. Destructive tools take `confirm=true`.
-
-### Available MCP Tools
-
-_Auto-generated from the live MCP server — do not edit by hand._
-
-<!-- MCP-TOOLS-TABLE:START -->
-
-#### Typed per-operation tools
-
-<details>
-<summary>196 per-operation tools — one per public API method (click to expand)</summary>
-
-| MCP Tool | Toggle Env Var | Description |
-|----------|----------------|-------------|
-| `gitlab_accept_merge_request` | `MERGE_REQUESTSTOOL` | Accept (merge) a merge request. |
-| `gitlab_api_request` | `SYSTEMTOOL` | Make a custom API request to the GitLab server. |
-| `gitlab_approve_merge_request` | `MERGE_REQUESTSTOOL` | Approve a specific merge request. |
-| `gitlab_archive_project` | `PROJECTSTOOL` | Archive a specific project. |
-| `gitlab_cancel_merge_when_pipeline_succeeds` | `MERGE_REQUESTSTOOL` | Cancel a merge request's queued "merge when pipeline succeeds" (auto-merge). |
-| `gitlab_cancel_project_job` | `PROJECTSTOOL` | Cancel a specific job within a project. |
-| `gitlab_cherry_pick_commit` | `REPOSITORIESTOOL` | Cherry-pick a commit into a new branch. |
-| `gitlab_create_branch` | `REPOSITORIESTOOL` | Create a new branch in a project. |
-| `gitlab_create_commit` | `REPOSITORIESTOOL` | Create a new commit. |
-| `gitlab_create_commit_comment` | `REPOSITORIESTOOL` | Create a comment on a commit. |
-| `gitlab_create_environment` | `ENVIRONMENTSTOOL` | Create a new environment for a project. |
-| `gitlab_create_epic` | `ISSUESTOOL` | Create a new group epic. |
-| `gitlab_create_group_deploy_token` | `USERS_GROUPSTOOL` | Create a deploy token for a group. |
-| `gitlab_create_issue` | `ISSUESTOOL` | Create a new issue. |
-| `gitlab_create_label` | `ISSUESTOOL` | Create a new label. |
-| `gitlab_create_merge_request` | `MERGE_REQUESTSTOOL` | Create a new merge request. |
-| `gitlab_create_milestone` | `ISSUESTOOL` | Create a project milestone. |
-| `gitlab_create_note` | `OTHERTOOL` | Create a new note/comment on an issue. |
-| `gitlab_create_pipeline_schedule` | `PIPELINESTOOL` | Create a pipeline schedule for a specific project. |
-| `gitlab_create_pipeline_schedule_variable` | `PIPELINESTOOL` | Create a variable for a pipeline schedule. |
-| `gitlab_create_project` | `PROJECTSTOOL` | Create a new project. |
-| `gitlab_create_project_deploy_token` | `PROJECTSTOOL` | Create a deploy token for a project. |
-| `gitlab_create_project_level_rule` | `PROJECTSTOOL` | Create a new project-level merge request approval rule. |
-| `gitlab_create_release` | `ENVIRONMENTSTOOL` | Create a new release in a project. |
-| `gitlab_create_release_evidence` | `ENVIRONMENTSTOOL` | Create evidence for a release in a project. |
-| `gitlab_create_snippet` | `OTHERTOOL` | Create a project snippet or personal snippet. |
-| `gitlab_create_tag` | `REPOSITORIESTOOL` | Create a tag in a project. |
-| `gitlab_create_user` | `USERS_GROUPSTOOL` | Create a new user. |
-| `gitlab_create_wiki_page` | `OTHERTOOL` | Create a new wiki page for a project. |
-| `gitlab_delete_branch` | `REPOSITORIESTOOL` | Delete a branch in a project. |
-| `gitlab_delete_environment` | `ENVIRONMENTSTOOL` | Delete an environment for a project. |
-| `gitlab_delete_epic` | `ISSUESTOOL` | Delete a group epic. |
-| `gitlab_delete_group_deploy_token` | `USERS_GROUPSTOOL` | Delete a deploy token for a group. |
-| `gitlab_delete_issue` | `ISSUESTOOL` | Delete an issue. |
-| `gitlab_delete_label` | `ISSUESTOOL` | Delete a label. |
-| `gitlab_delete_merged_branches` | `REPOSITORIESTOOL` | Delete all merged branches in a project. |
-| `gitlab_delete_milestone` | `ISSUESTOOL` | Delete a project milestone. |
-| `gitlab_delete_note` | `OTHERTOOL` | Delete a note. |
-| `gitlab_delete_pipeline_schedule` | `PIPELINESTOOL` | Delete a pipeline schedule for a specific project. |
-| `gitlab_delete_pipeline_schedule_variable` | `PIPELINESTOOL` | Delete a variable from a pipeline schedule. |
-| `gitlab_delete_project` | `PROJECTSTOOL` | Delete a specific project. |
-| `gitlab_delete_project_deploy_token` | `PROJECTSTOOL` | Delete a deploy token for a project. |
-| `gitlab_delete_project_level_rule` | `PROJECTSTOOL` | Delete a project-level merge request approval rule. |
-| `gitlab_delete_project_runner` | `PROJECTSTOOL` | Delete a runner from a project. |
-| `gitlab_delete_release` | `ENVIRONMENTSTOOL` | Delete a release in a project. |
-| `gitlab_delete_runner` | `PIPELINESTOOL` | Delete a runner. |
-| `gitlab_delete_shared_project_link` | `PROJECTSTOOL` | Unshare a specific project from a group. |
-| `gitlab_delete_snippet` | `OTHERTOOL` | Delete a snippet. |
-| `gitlab_delete_stopped_environments` | `ENVIRONMENTSTOOL` | Delete stopped environments (review apps) for a project. |
-| `gitlab_delete_tag` | `REPOSITORIESTOOL` | Delete a tag in a project. |
-| `gitlab_delete_user` | `USERS_GROUPSTOOL` | Delete a user. |
-| `gitlab_delete_wiki_page` | `OTHERTOOL` | Delete a wiki page for a project. |
-| `gitlab_download_release_asset` | `ENVIRONMENTSTOOL` | Download a release asset from a group's release. |
-| `gitlab_download_repository_package` | `OTHERTOOL` | Download a repository package for a specific project. |
-| `gitlab_edit_group` | `USERS_GROUPSTOOL` | Edit a specific group. |
-| `gitlab_edit_group_level_rule` | `USERS_GROUPSTOOL` | Edit a group-level merge request approval setting. |
-| `gitlab_edit_pipeline_schedule` | `PIPELINESTOOL` | Edit a pipeline schedule for a specific project. |
-| `gitlab_edit_project` | `PROJECTSTOOL` | Edit a specific project. |
-| `gitlab_edit_project_level_rule` | `PROJECTSTOOL` | Edit a project-level merge request approval setting. |
-| `gitlab_enable_project_runner` | `PROJECTSTOOL` | Enable a runner in a project. |
-| `gitlab_erase_project_job` | `PROJECTSTOOL` | Erase a specific job within a project. |
-| `gitlab_get_approval_state_merge_requests` | `MERGE_REQUESTSTOOL` | Get the approval state of merge requests for a specific project. |
-| `gitlab_get_branch` | `REPOSITORIESTOOL` | Retrieve information about a specific branch in a project. |
-| `gitlab_get_branches` | `REPOSITORIESTOOL` | Retrieve information about branches in a project. |
-| `gitlab_get_commit` | `REPOSITORIESTOOL` | Get a specific commit. |
-| `gitlab_get_commit_comments` | `REPOSITORIESTOOL` | Get comments on a commit. |
-| `gitlab_get_commit_diff` | `REPOSITORIESTOOL` | Get the diff of a commit. |
-| `gitlab_get_commit_discussions` | `REPOSITORIESTOOL` | Get discussions on a commit. |
-| `gitlab_get_commit_gpg_signature` | `REPOSITORIESTOOL` | Get GPG signature of a commit. |
-| `gitlab_get_commit_merge_requests` | `REPOSITORIESTOOL` | Get merge requests associated with a commit. |
-| `gitlab_get_commit_references` | `REPOSITORIESTOOL` | Get references of a commit. |
-| `gitlab_get_commit_statuses` | `REPOSITORIESTOOL` | Get statuses of a commit. |
-| `gitlab_get_commits` | `REPOSITORIESTOOL` | Get commits. |
-| `gitlab_get_deploy_tokens` | `ENVIRONMENTSTOOL` | Get all deploy tokens. |
-| `gitlab_get_environment` | `ENVIRONMENTSTOOL` | Get details of a specific environment. |
-| `gitlab_get_environments` | `ENVIRONMENTSTOOL` | Get a list of environments for a project. |
-| `gitlab_get_epic` | `ISSUESTOOL` | Get a specific group epic. |
-| `gitlab_get_epics` | `ISSUESTOOL` | Get all epics for a group. |
-| `gitlab_get_group` | `USERS_GROUPSTOOL` | Get details of a specific group. |
-| `gitlab_get_group_deploy_token` | `USERS_GROUPSTOOL` | Get a specific deploy token for a group. |
-| `gitlab_get_group_deploy_tokens` | `USERS_GROUPSTOOL` | Get deploy tokens for a specific group. |
-| `gitlab_get_group_descendant_groups` | `USERS_GROUPSTOOL` | Get descendant groups of a specific group. |
-| `gitlab_get_group_issues` | `ISSUESTOOL` | Get the list of issues for a group (and, by default, its subgroups). |
-| `gitlab_get_group_level_rule` | `USERS_GROUPSTOOL` | Get details of a group-level merge request approval setting. |
-| `gitlab_get_group_members` | `USERS_GROUPSTOOL` | Get members of a specific group. |
-| `gitlab_get_group_merge_requests` | `MERGE_REQUESTSTOOL` | Get merge requests associated with a specific group. |
-| `gitlab_get_group_projects` | `PROJECTSTOOL` | Get projects associated with a specific group. |
-| `gitlab_get_group_releases` | `USERS_GROUPSTOOL` | Get information about releases in a group. |
-| `gitlab_get_group_runners` | `PIPELINESTOOL` | Get information about runners in a group. |
-| `gitlab_get_group_subgroups` | `USERS_GROUPSTOOL` | Get subgroups of a specific group. |
-| `gitlab_get_group_vulnerabilities` | `VULNERABILITIESTOOL` | Get a group's security vulnerability findings (Ultimate). |
-| `gitlab_get_groups` | `USERS_GROUPSTOOL` | Get a list of groups. |
-| `gitlab_get_issue` | `ISSUESTOOL` | Get a single issue. |
-| `gitlab_get_issues` | `ISSUESTOOL` | Get list of issues. Can filter by project_id. |
-| `gitlab_get_label` | `ISSUESTOOL` | Get a specific label by name. |
-| `gitlab_get_labels` | `ISSUESTOOL` | Get all labels for a project. |
-| `gitlab_get_latest_release` | `ENVIRONMENTSTOOL` | Get information about the latest release in a project. |
-| `gitlab_get_latest_release_asset` | `ENVIRONMENTSTOOL` | Get the asset for the latest release in a project. |
-| `gitlab_get_latest_release_evidence` | `ENVIRONMENTSTOOL` | Get evidence for the latest release in a project. |
-| `gitlab_get_merge_request_level_rules` | `MERGE_REQUESTSTOOL` | Get merge request-level approval rules for a specific project and merge request. |
-| `gitlab_get_merge_requests` | `MERGE_REQUESTSTOOL` | Get a list of merge requests. |
-| `gitlab_get_milestone` | `ISSUESTOOL` | Get a specific project milestone. |
-| `gitlab_get_milestones` | `ISSUESTOOL` | Get all milestones for a project. |
-| `gitlab_get_namespace` | `USERS_GROUPSTOOL` | Get information about a specific namespace. |
-| `gitlab_get_namespaces` | `USERS_GROUPSTOOL` | Get information about namespaces. |
-| `gitlab_get_nested_projects_by_group` | `PROJECTSTOOL` | Get information about nested projects within a group. |
-| `gitlab_get_note` | `OTHERTOOL` | Get a specific note. |
-| `gitlab_get_notes` | `OTHERTOOL` | Get all notes for a specific issue. |
-| `gitlab_get_pipeline` | `PIPELINESTOOL` | Get information about a specific pipeline in a project. |
-| `gitlab_get_pipeline_jobs` | `PIPELINESTOOL` | Get jobs associated with a specific pipeline within a project. |
-| `gitlab_get_pipeline_schedule` | `PIPELINESTOOL` | Get information about a specific pipeline schedule in a project. |
-| `gitlab_get_pipeline_schedules` | `PIPELINESTOOL` | Get pipeline schedules for a specific project. |
-| `gitlab_get_pipelines` | `PIPELINESTOOL` | Get information about pipelines for a specific project. |
-| `gitlab_get_pipelines_triggered_from_schedule` | `PIPELINESTOOL` | Get pipelines triggered from a specific pipeline schedule. |
-| `gitlab_get_project` | `PROJECTSTOOL` | Get information about a specific project. |
-| `gitlab_get_project_contributors` | `PROJECTSTOOL` | Get information about contributors to a project. |
-| `gitlab_get_project_dependencies` | `VULNERABILITIESTOOL` | Get a project's Dependency List (all detected dependencies). |
-| `gitlab_get_project_deploy_token` | `PROJECTSTOOL` | Get a specific deploy token for a project. |
-| `gitlab_get_project_deploy_tokens` | `PROJECTSTOOL` | Get deploy tokens for a specific project. |
-| `gitlab_get_project_groups` | `PROJECTSTOOL` | Get groups associated with a specific project. |
-| `gitlab_get_project_job` | `PROJECTSTOOL` | Get details of a specific job within a project. |
-| `gitlab_get_project_job_log` | `PROJECTSTOOL` | Get the log of a specific job within a project. |
-| `gitlab_get_project_jobs` | `PROJECTSTOOL` | Get jobs associated with a specific project. |
-| `gitlab_get_project_level_merge_request_rule` | `PROJECTSTOOL` | Get details of a specific project-level merge request approval rule. |
-| `gitlab_get_project_level_merge_request_rules` | `PROJECTSTOOL` | Get project-level merge request approval rules. |
-| `gitlab_get_project_level_rule` | `PROJECTSTOOL` | Get details of a project-level merge request approval setting. |
-| `gitlab_get_project_members` | `PROJECTSTOOL` | Get members of a specific project. |
-| `gitlab_get_project_merge_request` | `PROJECTSTOOL` | Get details of a specific merge request in a project. |
-| `gitlab_get_project_merge_requests` | `PROJECTSTOOL` | Get merge requests for a specific project. |
-| `gitlab_get_project_runners` | `PROJECTSTOOL` | Get information about runners in a project. |
-| `gitlab_get_project_statistics` | `PROJECTSTOOL` | Get statistics for a specific project. |
-| `gitlab_get_project_vulnerabilities` | `VULNERABILITIESTOOL` | Get a project's security vulnerabilities (Ultimate). |
-| `gitlab_get_projects` | `PROJECTSTOOL` | Get information about projects. |
-| `gitlab_get_protected_branch` | `REPOSITORIESTOOL` | Get information about a specific protected branch in a project. |
-| `gitlab_get_protected_branches` | `REPOSITORIESTOOL` | Get information about protected branches in a project. |
-| `gitlab_get_protected_environment` | `ENVIRONMENTSTOOL` | Get details of a specific protected environment. |
-| `gitlab_get_protected_environments` | `ENVIRONMENTSTOOL` | Get a list of protected environments for a project. |
-| `gitlab_get_protected_tag` | `REPOSITORIESTOOL` | Get information about a specific protected tag in a project. |
-| `gitlab_get_protected_tags` | `REPOSITORIESTOOL` | Get information about protected tags in a project. |
-| `gitlab_get_release_by_tag` | `REPOSITORIESTOOL` | Get information about a release by its tag in a project. |
-| `gitlab_get_releases` | `ENVIRONMENTSTOOL` | Get information about releases in a project. |
-| `gitlab_get_repository_packages` | `OTHERTOOL` | Get information about repository packages for a specific project. |
-| `gitlab_get_runner` | `PIPELINESTOOL` | Get information about a specific runner. |
-| `gitlab_get_runner_jobs` | `PIPELINESTOOL` | Get jobs for a specific runner. |
-| `gitlab_get_runners` | `PIPELINESTOOL` | Get information about runners. |
-| `gitlab_get_snippet` | `OTHERTOOL` | Get a specific snippet. |
-| `gitlab_get_snippets` | `OTHERTOOL` | Get list of snippets. Can filter by project_id. |
-| `gitlab_get_tag` | `REPOSITORIESTOOL` | Get information about a specific tag in a project. |
-| `gitlab_get_tags` | `REPOSITORIESTOOL` | Get information about tags in a project. |
-| `gitlab_get_user` | `USERS_GROUPSTOOL` | Get information about a specific user. |
-| `gitlab_get_users` | `USERS_GROUPSTOOL` | Get information about users. |
-| `gitlab_get_vulnerability` | `VULNERABILITIESTOOL` | Get a single vulnerability by its global ID (Ultimate). |
-| `gitlab_get_wiki_list` | `OTHERTOOL` | Get a list of wiki pages for a project. |
-| `gitlab_get_wiki_page` | `OTHERTOOL` | Get information about a specific wiki page. |
-| `gitlab_merge_request_level_approvals` | `MERGE_REQUESTSTOOL` | Get approvals for a specific merge request. |
-| `gitlab_pause_runner` | `PIPELINESTOOL` | Pause or unpause a specific runner. |
-| `gitlab_post_build_status_to_commit` | `REPOSITORIESTOOL` | Post build status to a commit. |
-| `gitlab_protect_branch` | `REPOSITORIESTOOL` | Protect a specific branch in a project. |
-| `gitlab_protect_environment` | `ENVIRONMENTSTOOL` | Protect an environment for a project. |
-| `gitlab_protect_tag` | `REPOSITORIESTOOL` | Protect a tag in a project. |
-| `gitlab_publish_repository_package` | `OTHERTOOL` | Publish a repository package for a specific project. |
-| `gitlab_register_new_runner` | `PIPELINESTOOL` | Register a new runner. |
-| `gitlab_require_code_owner_approvals_single_branch` | `REPOSITORIESTOOL` | Require code owner approvals for a specific branch in a project. |
-| `gitlab_reset_gitlab_runner_token` | `PIPELINESTOOL` | Reset GitLab runner registration token. |
-| `gitlab_reset_group_runner_token` | `PIPELINESTOOL` | Reset registration token for a group's runner. |
-| `gitlab_reset_project_runner_token` | `PROJECTSTOOL` | Reset registration token for a project's runner. |
-| `gitlab_reset_token` | `OTHERTOOL` | Reset authentication token for a runner. |
-| `gitlab_retry_project_job` | `PROJECTSTOOL` | Retry a specific job within a project. |
-| `gitlab_revert_commit` | `REPOSITORIESTOOL` | Revert a commit. |
-| `gitlab_run_pipeline` | `PIPELINESTOOL` | Run a pipeline for a specific project. |
-| `gitlab_run_pipeline_schedule` | `PIPELINESTOOL` | Run a pipeline schedule for a specific project. |
-| `gitlab_run_project_job` | `PROJECTSTOOL` | Run a specific job within a project. |
-| `gitlab_share_project` | `PROJECTSTOOL` | Share a specific project with a group. |
-| `gitlab_stop_environment` | `ENVIRONMENTSTOOL` | Stop an environment for a project. |
-| `gitlab_stop_stale_environments` | `ENVIRONMENTSTOOL` | Stop stale environments for a project. |
-| `gitlab_take_pipeline_schedule_ownership` | `PIPELINESTOOL` | Take ownership of a pipeline schedule for a specific project. |
-| `gitlab_unapprove_merge_request` | `MERGE_REQUESTSTOOL` | Unapprove a specific merge request. |
-| `gitlab_unarchive_project` | `PROJECTSTOOL` | Unarchive a specific project. |
-| `gitlab_unprotect_branch` | `REPOSITORIESTOOL` | Unprotect a specific branch in a project. |
-| `gitlab_unprotect_environment` | `ENVIRONMENTSTOOL` | Unprotect an environment for a project. |
-| `gitlab_unprotect_tag` | `REPOSITORIESTOOL` | Unprotect a tag in a project. |
-| `gitlab_update_environment` | `ENVIRONMENTSTOOL` | Update an existing environment for a project. |
-| `gitlab_update_epic` | `ISSUESTOOL` | Update a group epic. |
-| `gitlab_update_issue` | `ISSUESTOOL` | Update an issue. |
-| `gitlab_update_label` | `ISSUESTOOL` | Update an existing label. |
-| `gitlab_update_milestone` | `ISSUESTOOL` | Update a project milestone. |
-| `gitlab_update_note` | `OTHERTOOL` | Update a note. |
-| `gitlab_update_project_level_rule` | `PROJECTSTOOL` | Update an existing project-level merge request approval rule. |
-| `gitlab_update_protected_environment` | `ENVIRONMENTSTOOL` | Update a protected environment for a project. |
-| `gitlab_update_release` | `ENVIRONMENTSTOOL` | Update information about a release in a project. |
-| `gitlab_update_runner_details` | `PIPELINESTOOL` | Update details for a specific runner. |
-| `gitlab_update_snippet` | `OTHERTOOL` | Update a snippet. |
-| `gitlab_update_user` | `USERS_GROUPSTOOL` | Update an existing user. |
-| `gitlab_update_wiki_page` | `OTHERTOOL` | Update an existing wiki page for a project. |
-| `gitlab_upload_wiki_page_attachment` | `OTHERTOOL` | Upload an attachment to a wiki page for a project. |
-| `gitlab_verify_runner_authentication` | `PIPELINESTOOL` | Verify runner authentication. |
-
-</details>
-
-_Typed per-operation tools. Auto-generated — do not edit._
-<!-- MCP-TOOLS-TABLE:END -->
-
-Detailed tool schemas, parameter shapes, and validation constraints are preserved in [docs/usage.md](docs/usage.md).
-
-### Dynamic Tool Selection & Visibility
-
-This MCP server supports dynamic toolset selection and visibility filtering at runtime. This allows the operator to restrict the set of exposed tools to prevent blowing up the LLM's context window.
-
-The operator can configure tool filtering via multiple input channels:
-
-- **CLI Arguments:** Pass `--tools` or `--toolsets` (or their disabled counterparts `--disabled-tools` and `--disabled-toolsets`) during startup.
-- **Environment Variables:** Define standard environment variables:
-  - `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS`
-  - `MCP_ENABLED_TAGS` / `MCP_DISABLED_TAGS`
-- **HTTP SSE Request Headers:** Pass custom headers during transport initialization:
-  - `x-mcp-enabled-tools` / `x-mcp-disabled-tools`
-  - `x-mcp-enabled-tags` / `x-mcp-disabled-tags`
-- **HTTP SSE Request Query Parameters:** Append query parameters directly to the operator's transport connection URL:
-  - `?tools=tool1,tool2`
-  - `?tags=tag1`
-
-When query strings or parameters are supplied, an LLM-free **Knowledge Graph resolution layer** (using `DynamicToolOrchestrator`) matches query intents against known tool tags, names, or descriptions, with safe fallback and automated 24-hour background cache refreshing.
-
----
-
-### MCP Configuration Examples
-
-<!-- MCP-CONFIG-EXAMPLES:START -->
-
-> **Install the connector-focused `[mcp]` extra.** Examples use `gitlab-api[mcp]` to add
-> FastMCP / FastAPI through `scion-sdk`; the required Scion SDK core
-> still carries `medulla`. The `[agent-runtime]` extra additionally
-> enables model orchestration.
-
-#### stdio Transport (local IDEs — Cursor, Claude Desktop, VS Code)
-
-```json
-{
-  "mcpServers": {
-    "gitlab-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "gitlab-api[mcp]",
-        "gitlab-mcp"
-      ],
-      "env": {
-        "MCP_TOOL_MODE": "intent",
-        "BRANCHESTOOL": "True",
-        "COMMITSTOOL": "True",
-        "CUSTOM_APITOOL": "True",
-        "DEPLOY_TOKENSTOOL": "True",
-        "ENVIRONMENTSTOOL": "True",
-        "EPICSTOOL": "True",
-        "GITLAB_TOKEN": "your_gitlab_token_here",
-        "GITLAB_URL": "https://gitlab.example.com",
-        "GRAPHQLTOOL": "True",
-        "GRAPHQL_OPSTOOL": "True",
-        "GROUPSTOOL": "True",
-        "ISSUESTOOL": "True",
-        "JOBSTOOL": "True",
-        "LABELSTOOL": "True",
-        "MEMBERSTOOL": "True",
-        "MERGE_REQUESTSTOOL": "True",
-        "MERGE_RULESTOOL": "True",
-        "MILESTONESTOOL": "True",
-        "MISCTOOL": "True",
-        "NAMESPACESTOOL": "True",
-        "NOTESTOOL": "True",
-        "PACKAGESTOOL": "True",
-        "PIPELINESTOOL": "True",
-        "PIPELINE_SCHEDULESTOOL": "True",
-        "PROJECTSTOOL": "True",
-        "PROTECTED_BRANCHESTOOL": "True",
-        "RELEASESTOOL": "True",
-        "RUNNERSTOOL": "True",
-        "SNIPPETSTOOL": "True",
-        "TAGSTOOL": "True",
-        "USERSTOOL": "True",
-        "VULNERABILITIESTOOL": "True",
-        "WIKITOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Runtime references require an alias-aware launcher such as Arbora. Other
-launchers must omit those entries and inject the resolved values through their
-own runtime secret boundary.
-
-#### Streamable-HTTP Transport (networked / production)
-
-```json
-{
-  "mcpServers": {
-    "gitlab-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "gitlab-api[mcp]",
-        "gitlab-mcp",
-        "--transport",
-        "streamable-http",
-        "--port",
-        "8000"
-      ],
-      "env": {
-        "TRANSPORT": "streamable-http",
-        "HOST": "127.0.0.1",
-        "PORT": "8000",
-        "MCP_TOOL_MODE": "intent",
-        "BRANCHESTOOL": "True",
-        "COMMITSTOOL": "True",
-        "CUSTOM_APITOOL": "True",
-        "DEPLOY_TOKENSTOOL": "True",
-        "ENVIRONMENTSTOOL": "True",
-        "EPICSTOOL": "True",
-        "GITLAB_TOKEN": "your_gitlab_token_here",
-        "GITLAB_URL": "https://gitlab.example.com",
-        "GRAPHQLTOOL": "True",
-        "GRAPHQL_OPSTOOL": "True",
-        "GROUPSTOOL": "True",
-        "ISSUESTOOL": "True",
-        "JOBSTOOL": "True",
-        "LABELSTOOL": "True",
-        "MEMBERSTOOL": "True",
-        "MERGE_REQUESTSTOOL": "True",
-        "MERGE_RULESTOOL": "True",
-        "MILESTONESTOOL": "True",
-        "MISCTOOL": "True",
-        "NAMESPACESTOOL": "True",
-        "NOTESTOOL": "True",
-        "PACKAGESTOOL": "True",
-        "PIPELINESTOOL": "True",
-        "PIPELINE_SCHEDULESTOOL": "True",
-        "PROJECTSTOOL": "True",
-        "PROTECTED_BRANCHESTOOL": "True",
-        "RELEASESTOOL": "True",
-        "RUNNERSTOOL": "True",
-        "SNIPPETSTOOL": "True",
-        "TAGSTOOL": "True",
-        "USERSTOOL": "True",
-        "VULNERABILITIESTOOL": "True",
-        "WIKITOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Alternatively, connect to a pre-deployed Streamable-HTTP instance by `url`:
-
-```json
-{
-  "mcpServers": {
-    "gitlab-mcp": {
-      "url": "http://localhost:8000/gitlab-mcp/mcp"
-    }
-  }
-}
-```
-
-Run a reviewed container image as a least-privilege stdio child (no
-listener or published port):
+## Use it through Arbora
 
 ```bash
-docker run -i --rm \
-  --read-only \
-  --cap-drop=ALL \
-  --security-opt=no-new-privileges \
-  --pids-limit=256 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-  -e TRANSPORT=stdio \
-  -e MCP_TOOL_MODE=intent \
-  -e BRANCHESTOOL=True \
-  -e COMMITSTOOL=True \
-  -e CUSTOM_APITOOL=True \
-  -e DEPLOY_TOKENSTOOL=True \
-  -e ENVIRONMENTSTOOL=True \
-  -e EPICSTOOL=True \
-  -e GITLAB_TOKEN=your_gitlab_token_here \
-  -e GITLAB_URL=https://gitlab.example.com \
-  -e GRAPHQLTOOL=True \
-  -e GRAPHQL_OPSTOOL=True \
-  -e GROUPSTOOL=True \
-  -e ISSUESTOOL=True \
-  -e JOBSTOOL=True \
-  -e LABELSTOOL=True \
-  -e MEMBERSTOOL=True \
-  -e MERGE_REQUESTSTOOL=True \
-  -e MERGE_RULESTOOL=True \
-  -e MILESTONESTOOL=True \
-  -e MISCTOOL=True \
-  -e NAMESPACESTOOL=True \
-  -e NOTESTOOL=True \
-  -e PACKAGESTOOL=True \
-  -e PIPELINESTOOL=True \
-  -e PIPELINE_SCHEDULESTOOL=True \
-  -e PROJECTSTOOL=True \
-  -e PROTECTED_BRANCHESTOOL=True \
-  -e RELEASESTOOL=True \
-  -e RUNNERSTOOL=True \
-  -e SNIPPETSTOOL=True \
-  -e TAGSTOOL=True \
-  -e USERSTOOL=True \
-  -e VULNERABILITIESTOOL=True \
-  -e WIKITOOL=True \
-  registry.example.invalid/gitlab-api@sha256:<digest> gitlab-mcp
+arbora plugin install --harness <harness>
 ```
 
-For containerized network HTTP, supply an authenticated TLS ingress (or
-direct server TLS), exact `MCP_ALLOWED_HOSTS`, and an exact trusted-proxy
-CIDR policy through the operator-owned deployment profile. The generator
-does not emit an unauthenticated non-loopback listener.
+`<harness>` is one of `claude-code`, `opencode`, `codex`, `grok`. Then ask your harness to find the tools: `find(intent="GitLab tools")`. Arbora serves this connector as the fleet server `gitlab-api`.
 
-_Auto-generated from the code-read env surface (`MCP_TOOL_MODE` + package vars) — do not edit._
-<!-- MCP-CONFIG-EXAMPLES:END -->
+If `find` does not list the tools, the connector is not enabled in your Arbora yet. Ask the operator of your Arbora to enable `gitlab-api`, or start it yourself as below.
 
-<!-- BEGIN GENERATED: additional-deployment-options -->
-### Additional Deployment Options
-
-`gitlab-api` can run as a local stdio process or container, or behind a remote
-network boundary. The
-[Deployment guide](https://knuckles-team.github.io/gitlab-api/deployment/) carries
-the detailed transport contract.
-
-- **Local container** — launch a reviewed immutable image as a least-privilege
-  stdio child with no listener or published port.
-- **Remote URL** — connect through an operator-supplied authenticated HTTPS
-  ingress. Keep its URL, outbound identity references, trust profile, and exact
-  `MCP_ALLOWED_HOSTS` in `AgentConfig`.
-<!-- END GENERATED: additional-deployment-options -->
-
----
-
-## Agent
-
-# Set credentials
-export GITLAB_URL="your_value"
-export GITLAB_TOKEN="your_value"
-
-# Connector-focused MCP server (includes the shared graph engine)
-uv pip install "gitlab-api[mcp]"
-
-# Everything (development)
-uv pip install "gitlab-api[all]"      # or: python -m pip install "gitlab-api[all]"
-```
-
-### Container images (`:mcp`)
-
-One multi-stage `docker/Dockerfile` builds the MCP-only image (`--target mcp`):
-
-| Image tag | Build target | Contents | Entrypoint |
-|-----------|--------------|----------|------------|
-| `example/gitlab-api:mcp` | `--target mcp` | `gitlab-api[mcp]` — **connector-focused**, includes `medulla`; no model-orchestration stack | `gitlab-mcp` |
+Without Arbora, install the package and start the server yourself:
 
 ```bash
-docker build --target mcp   -t example/gitlab-api:mcp    docker/   # connector-focused MCP server
+pip install gitlab-api
+GITLAB_TOKEN=your-access-token gitlab-api --transport stdio
+```
 
----
+## Example
 
-## Environment Variables
+Lists the projects you can see on the GitLab server; nothing is changed.
 
-<!-- ENV-VARS-TABLE:START -->
+```python
+act(
+    op="fleet.call",
+    params={
+        "server": "gitlab-api",
+        "tool": "gitlab_get_projects",
+        "arguments": {},
+    },
+)
+```
 
-#### Package environment variables
+## Tools by purpose
 
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `HOST` | `0.0.0.0` |  |
-| `PORT` | `8000` |  |
-| `TRANSPORT` | `stdio` | options: stdio, streamable-http, sse |
-| `ENABLE_OTEL` | `True` |  |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:8080/api/public/otel` |  |
-| `OTEL_EXPORTER_OTLP_PUBLIC_KEY` | secret-injected |  |
-| `OTEL_EXPORTER_OTLP_SECRET_KEY` | secret-injected |  |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` |  |
-| `EUNOMIA_TYPE` | `none` | options: none, embedded, remote |
-| `EUNOMIA_POLICY_FILE` | `mcp_policies.json` |  |
-| `EUNOMIA_REMOTE_URL` | `http://eunomia-server:8000` |  |
-| `GITLAB_URL` | `https://gitlab.example.com` |  |
-| `GITLAB_TOKEN` | secret-injected |  |
-| `GITLAB_TLS_PROFILE` | — | named AgentConfig TLS profile; blank uses the configured default |
-| `MISCTOOL` | `True` |  |
-| `BRANCHESTOOL` | `True` |  |
-| `PROTECTED_BRANCHESTOOL` | `True` |  |
-| `COMMITSTOOL` | `True` |  |
-| `DEPLOY_TOKENSTOOL` | `True` |  |
-| `ENVIRONMENTSTOOL` | `True` |  |
-| `EPICSTOOL` | `True` |  |
-| `GROUPSTOOL` | `True` |  |
-| `ISSUESTOOL` | `True` |  |
-| `JOBSTOOL` | `True` |  |
-| `LABELSTOOL` | `True` |  |
-| `MEMBERSTOOL` | `True` |  |
-| `MERGE_REQUESTSTOOL` | `True` |  |
-| `MERGE_RULESTOOL` | `True` |  |
-| `MILESTONESTOOL` | `True` |  |
-| `NAMESPACESTOOL` | `True` |  |
-| `NOTESTOOL` | `True` |  |
-| `PACKAGESTOOL` | `True` |  |
-| `PIPELINESTOOL` | `True` |  |
-| `PIPELINE_SCHEDULESTOOL` | `True` |  |
-| `PROJECTSTOOL` | `True` |  |
-| `RELEASESTOOL` | `True` |  |
-| `RUNNERSTOOL` | `True` |  |
-| `SNIPPETSTOOL` | `True` |  |
-| `TAGSTOOL` | `True` |  |
-| `USERSTOOL` | `True` |  |
-| `VULNERABILITIESTOOL` | `True` |  |
-| `WIKITOOL` | `True` |  |
-| `CUSTOM_APITOOL` | `True` |  |
-| `GRAPHQLTOOL` | `True` |  |
-| `GRAPHQL_OPSTOOL` | `True` |  |
+216 tools; 103 only read and change nothing. The last column names every tool that changes or removes data.
 
-#### Inherited scion-sdk variables (apply to every connector)
+| Purpose | What you can do | Tools that change or remove data |
+|---|---|---|
+| Projects | List, read, create, edit, archive, share and delete projects, and read their members, contributors, statistics and dependencies. | `gitlab_archive_project`, `gitlab_create_project`, `gitlab_delete_project`, `gitlab_delete_shared_project_link`, `gitlab_edit_project`, `gitlab_share_project`, `gitlab_unarchive_project` |
+| Groups and namespaces | List and edit groups, and read their subgroups, projects, members and namespaces. | `gitlab_edit_group` |
+| Branches | List, create, delete and protect branches. | `gitlab_create_branch`, `gitlab_delete_branch`, `gitlab_delete_merged_branches`, `gitlab_protect_branch`, `gitlab_unprotect_branch` |
+| Tags | List, create, delete and protect tags. | `gitlab_create_tag`, `gitlab_delete_tag`, `gitlab_protect_tag`, `gitlab_unprotect_tag` |
+| Commits | Read commits, diffs, statuses and signatures, create, cherry-pick and revert commits, and post build status. | `gitlab_cherry_pick_commit`, `gitlab_create_commit`, `gitlab_create_commit_comment`, `gitlab_post_build_status_to_commit`, `gitlab_revert_commit` |
+| Merge requests | List, create, update, approve, merge and close merge requests, and read and resolve their discussions. | `gitlab_accept_merge_request`, `gitlab_approve_merge_request`, `gitlab_cancel_merge_when_pipeline_succeeds`, `gitlab_close_merge_request`, `gitlab_create_merge_request`, `gitlab_create_merge_request_discussion_note`, `gitlab_graphql_ops_delete_merge_request`, `gitlab_graphql_ops_update_merge_request`, `gitlab_mark_merge_request_ready`, `gitlab_resolve_merge_request_discussion`, `gitlab_set_merge_request_auto_merge`, `gitlab_unapprove_merge_request` |
+| Approval rules | Read and manage approval rules for projects, groups and merge requests, and require code owner approval. | `gitlab_create_project_level_rule`, `gitlab_delete_project_level_rule`, `gitlab_edit_group_level_rule`, `gitlab_edit_project_level_rule`, `gitlab_require_code_owner_approvals_single_branch`, `gitlab_update_project_level_rule` |
+| Issues and notes | List, create, update and delete issues, and read and write notes on them. | `gitlab_create_issue`, `gitlab_create_note`, `gitlab_delete_issue`, `gitlab_delete_note`, `gitlab_update_issue`, `gitlab_update_note` |
+| Labels and milestones | Create, read, update and delete labels and milestones. | `gitlab_create_label`, `gitlab_create_milestone`, `gitlab_delete_label`, `gitlab_delete_milestone`, `gitlab_update_label`, `gitlab_update_milestone` |
+| Epics | Create, read, update and delete group epics. | `gitlab_create_epic`, `gitlab_delete_epic`, `gitlab_update_epic` |
+| Pipelines and jobs | List, run, retry and cancel pipelines, and read, run, retry, cancel and erase jobs and read their logs. | `gitlab_cancel_project_job`, `gitlab_erase_project_job`, `gitlab_graphql_ops_cancel_pipeline`, `gitlab_graphql_ops_create_pipeline`, `gitlab_graphql_ops_retry_pipeline`, `gitlab_retry_project_job`, `gitlab_run_pipeline`, `gitlab_run_project_job` |
+| Pipeline schedules | Create, edit, run and delete pipeline schedules and their variables. | `gitlab_create_pipeline_schedule`, `gitlab_create_pipeline_schedule_variable`, `gitlab_delete_pipeline_schedule`, `gitlab_delete_pipeline_schedule_variable`, `gitlab_edit_pipeline_schedule`, `gitlab_run_pipeline_schedule`, `gitlab_take_pipeline_schedule_ownership` |
+| Runners | List, register, pause, update and delete runners, enable them for projects, and reset their tokens. | `gitlab_delete_project_runner`, `gitlab_delete_runner`, `gitlab_enable_project_runner`, `gitlab_pause_runner`, `gitlab_register_new_runner`, `gitlab_reset_gitlab_runner_token`, `gitlab_reset_group_runner_token`, `gitlab_reset_project_runner_token`, `gitlab_reset_token`, `gitlab_update_runner_details`, `gitlab_verify_runner_authentication` |
+| Environments | Create, update, stop and delete environments, and protect them. | `gitlab_create_environment`, `gitlab_delete_environment`, `gitlab_delete_stopped_environments`, `gitlab_protect_environment`, `gitlab_stop_environment`, `gitlab_stop_stale_environments`, `gitlab_unprotect_environment`, `gitlab_update_environment`, `gitlab_update_protected_environment` |
+| Releases and packages | List, create, update and delete releases and their assets and evidence, and publish or download repository packages. | `gitlab_create_release`, `gitlab_create_release_evidence`, `gitlab_delete_release`, `gitlab_publish_repository_package`, `gitlab_update_release` |
+| Deploy tokens | Create, list and delete deploy tokens for projects and groups. | `gitlab_create_group_deploy_token`, `gitlab_create_project_deploy_token`, `gitlab_delete_group_deploy_token`, `gitlab_delete_project_deploy_token` |
+| Wikis and snippets | Read, write and delete wiki pages and snippets. | `gitlab_create_snippet`, `gitlab_create_wiki_page`, `gitlab_delete_snippet`, `gitlab_delete_wiki_page`, `gitlab_update_snippet`, `gitlab_update_wiki_page`, `gitlab_upload_wiki_page_attachment` |
+| Users | List, read, create, update and delete users. | `gitlab_create_user`, `gitlab_delete_user`, `gitlab_update_user` |
+| Security | Read vulnerabilities of a project or group. | none |
+| GraphQL and raw API | Run raw GraphQL queries, discover the GraphQL schema, or send any request to the GitLab REST API. | `gitlab_api_request`, `gitlab_graphql` |
+| GitLab instances | List the configured GitLab servers by name, without tokens. | none |
+| Webhooks | Verify a signed webhook delivery and turn it into a normalised event. | none |
+| Knowledge graph | Load GitLab projects and pipeline runs into the knowledge graph. | `gitlab_ingest_pipelines`, `gitlab_ingest_projects` |
 
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `MCP_TOOL_MODE` | `intent` | Tool surface: `intent` \| `condensed` \| `verbose` \| `both` |
-| `MCP_ENABLED_TOOLS` | — | Comma-separated tool allow-list |
-| `MCP_DISABLED_TOOLS` | — | Comma-separated tool deny-list |
-| `MCP_ENABLED_TAGS` | — | Comma-separated tag allow-list |
-| `MCP_DISABLED_TAGS` | — | Comma-separated tag deny-list |
-| `MCP_CLIENT_AUTH` | — | Outbound MCP child auth: `oidc-client-credentials` \| `basic` \| `none` |
-| `OIDC_CLIENT_ID` | — | OIDC client id (service-account auth) |
-| `OIDC_CLIENT_SECRET_REF` | `secret://identity/oidc-client-secret` | Runtime secret reference for the OIDC service account |
-| `MCP_BASIC_AUTH_USERNAME` | — | HTTP Basic username (`MCP_CLIENT_AUTH=basic`) |
-| `MCP_BASIC_AUTH_PASSWORD_REF` | `secret://identity/mcp-basic-password` | Runtime secret reference for HTTP Basic auth (`MCP_CLIENT_AUTH=basic`) |
-| `DEBUG` | `False` | Verbose logging |
-| `PYTHONUNBUFFERED` | `1` | Unbuffered stdout (recommended in containers) |
-| `MCP_URL` | `http://localhost:8000/mcp` | URL of the MCP server the agent connects to |
-| `PROVIDER` | `openai` | LLM provider for the agent |
-| `MODEL_ID` | `gpt-4o` | Model id for the agent |
+## Settings
 
-_45 package + 16 inherited variable(s). Auto-generated from `.env.example` + the shared scion-sdk set — do not edit._
-<!-- ENV-VARS-TABLE:END -->
+| Setting | Required | What it does |
+|---|---|---|
+| `GITLAB_TOKEN` | yes | A GitLab personal, project or group access token with the scopes you need. |
+| `GITLAB_URL` | no | Address of your GitLab server; defaults to gitlab.com. |
+| `GITLAB_INSTANCES` | no | Names of several GitLab servers when you work with more than one. |
+| `GITLAB_REQUEST_TIMEOUT` | no | Seconds to wait for a reply from GitLab. |
 
-Every variable the server reads.
+Transport, port, TLS profile and telemetry settings that every connector shares come from the SDK (`SCION_*` and `MCP_*`; see the scion-sdk documentation). Secrets are never written to logs.
 
-### Connection & Credentials
-The connector is single-host by default and **multi-tenant** when `gitlab_instances` is
-configured (see [Multi-Tenancy](#multi-tenancy-multiple-gitlab-instances)). When no
-instances are configured, it falls back to the single-host `GITLAB_*` values below.
+## Development
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `GITLAB_URL` | Base GitLab instance URL | `https://gitlab.example.com` |
-| `GITLAB_TOKEN` | GitLab personal/project access token (`glpat-…`) | — |
-| `GITLAB_TLS_PROFILE` | Optional runtime TLS profile selector | _(unset)_ |
+```bash
+scripts/bootstrap.sh
+uv run pytest
+```
 
-> Multiple instances are declared once under `gitlab_instances` in the shared
-> scion-sdk XDG config (`~/.config/scion-sdk/config.json`) — each entry has
-> `name`, `url`, `token`, and optional `tls_profile`. Target a tenant by **name** from the client
-> factory; an unset instance resolves to the first configured one (else `GITLAB_URL` /
-> `GITLAB_TOKEN`).
+Architecture and the full environment-variable reference are in [`docs/`](docs/).
 
-### MCP server / transport
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `TRANSPORT` | `stdio`, `streamable-http`, or `sse` | `stdio` |
-| `HOST` | Bind host (HTTP transports) | `0.0.0.0` |
-| `PORT` | Bind port (HTTP transports) | `8000` |
-| `MCP_TOOL_MODE` | Tool surface: `condensed`, `verbose`, or `both` | `condensed` |
-| `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS` | Comma-separated tool allow/deny list | — |
-| `MCP_ENABLED_TAGS` / `MCP_DISABLED_TAGS` | Comma-separated tag allow/deny list | — |
-| `DEBUG` | Verbose logging | `False` |
-| `PYTHONUNBUFFERED` | Unbuffered stdout (recommended in containers) | `1` |
+## License
 
-### Tool toggles
-Each action-routed tool can be disabled individually via its toggle env var (set to `false`).
-The full list is in the [Available MCP Tools](#available-mcp-tools) table above
-(e.g. `PROJECTSTOOL`, `MERGE_REQUESTSTOOL`, `PIPELINESTOOL`, `GRAPHQLTOOL`, `CUSTOM_APITOOL`).
-
-### Telemetry & governance
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `ENABLE_OTEL` | Enable OpenTelemetry export | `True` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector endpoint | — |
-| `OTEL_EXPORTER_OTLP_PUBLIC_KEY` / `OTEL_EXPORTER_OTLP_SECRET_KEY` | OTLP auth keys | — |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | OTLP protocol (e.g. `http/protobuf`) | — |
-| `EUNOMIA_TYPE` | Authorization mode: `none`, `embedded`, `remote` | `none` |
-| `EUNOMIA_POLICY_FILE` | Embedded policy file | `mcp_policies.json` |
-| `EUNOMIA_REMOTE_URL` | Remote Eunomia server URL | — |
-
----
-
-## Documentation
-
-The complete documentation is published as the
-[official documentation site](https://knuckles-team.github.io/gitlab-api/) and is
-the recommended reference for installation, deployment, and day-to-day operation.
-
----
-
-## Repository Owners
-
-<img width="100%" height="180em" src="https://github-readme-stats.vercel.app/api?username=example&show_icons=true&hide_border=true&&count_private=true&include_all_commits=true" />
-
-![GitHub followers](https://img.shields.io/github/followers/example)
-![GitHub User's stars](https://img.shields.io/github/stars/example)
-
----
-
-## Contribute
-
-Contributions are welcome! Please ensure code quality by running local checks before submitting pull requests:
-- Format code using `ruff format .`
-- Lint code using `ruff check .`
-- Validate type-safety with `mypy .`
-- Run test suites using `pytest`
+MIT. See [LICENSE](LICENSE).
