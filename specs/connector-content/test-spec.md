@@ -11,6 +11,10 @@ Governing spec: [spec.md](spec.md).
 | T-006 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R006` | `tests/test_paged_models_have_paging_fields.py` | No paged model lacks max_pages. |
 | T-007 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R007` | `tests/test_response_models_hide_secrets.py` | No response model emits a secret field; a project loses `runners_token`; only a created deploy token returns its token. |
 | T-007 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R008` | `tests/test_pack_extends_core.py` | No core term is redeclared and no retired IRI base remains. |
+| T-008 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `gitlab-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R012` | `tests/test_agent_rows.py` | The prompt `gitlab-mcp-project-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-010 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R013` | `tests/test_agent_rows.py` | The prompt `gitlab-mcp-release-manager` has exactly one row and the row names only tools the prompt holds. |
+| T-011 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R014` | `tests/test_agent_rows.py` | The prompt `gitlab-mcp-triage-lead` has exactly one row and the row names only tools the prompt holds. |
 
 ## Row test entries
 

@@ -221,3 +221,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T215 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R009.207 Regenerate the client and the served surface from the pinned GitLab REST v4 OpenAPI description so the `wikis` group's 6 operations are served; bound test `tests/test_surface_contracts.py::test_tag_group_wikis_is_served` (planned).
 - [ ] T216 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R009.208 Regenerate the client and the served surface from the pinned OpenAPI description so the 8 method-mismatched bindings use the universe's methods; bound test `tests/test_surface_contracts.py::test_method_mismatches_are_reconciled` (planned).
 - [ ] T217 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R010 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T218 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R011 GitLab operator agent.
+- [ ] T219 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R012 GitLab project administrator agent.
+- [ ] T220 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R013 GitLab release manager agent.
+- [ ] T221 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R014 GitLab triage lead agent: issues are triaged and linked to work, and vulnerabilities are resolved.
