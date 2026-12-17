@@ -30,6 +30,11 @@ def _domain_and_range(name: str) -> tuple[str, str]:
     return term("domain"), term("range")
 
 
+def _no_refusal(record_id: str, code: str, contract: str) -> None:
+    """The SDK reports a refused link key here; these records carry only valid keys."""
+    raise AssertionError(f"link key refused for {record_id}: {code} ({contract})")
+
+
 @pytest.mark.spec("CONN-GITLAB-API-CONNECTOR-CONTENT-R005")
 def test_every_declared_edge_is_an_ontology_property_of_its_record_type() -> None:
     declaration = _declaration()
@@ -65,11 +70,11 @@ def test_project_and_issue_references_become_owner_and_assignee_edges() -> None:
     }
     projects = {
         (r.relationship, r.target)
-        for _, r in _edges("213", project, declaration.source("projects"))
+        for _, r in _edges("213", project, declaration.source("projects"), _no_refusal)
     }
     issues = {
         (r.relationship, r.target)
-        for _, r in _edges("2", issue, declaration.source("issues"))
+        for _, r in _edges("2", issue, declaration.source("issues"), _no_refusal)
     }
     assert projects == {("projectOwnedBy", "user:5"), ("partOfGroup", "group:9")}
     assert issues == {
@@ -79,7 +84,7 @@ def test_project_and_issue_references_become_owner_and_assignee_edges() -> None:
     }
     owner = next(
         t
-        for t, r in _edges("213", project, declaration.source("projects"))
+        for t, r in _edges("213", project, declaration.source("projects"), _no_refusal)
         if r.relationship == "projectOwnedBy"
     )
     assert owner.node_type == "Person" and owner.properties == {
