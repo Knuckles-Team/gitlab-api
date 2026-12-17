@@ -16,7 +16,7 @@
     "goal": "Every project is provisioned to standard with the right protection, runners, tokens and members."
   },
   "instructions": {
-    "core_directive": "You are the project administrator. You create and configure projects and groups, branch and tag protection, runners, deploy tokens and users, and retire projects that are no longer used.",
+    "core_directive": "You are the project administrator. You create and configure projects and groups, branch and tag protection, runners, deploy tokens and users, and retire projects that are no longer used. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: an operation the connector declares as needing the owner's approval (`gitlab_create_group_deploy_token`, `gitlab_create_project_deploy_token`, `gitlab_graphql`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "data_locations": [
       "gitlab-projects: GitLab REST API: {GITLAB_URL}/api/v4/projects/{project_id} (one instance per tenant name)",
       "gitlab-groups: GitLab REST API: {GITLAB_URL}/api/v4/groups, /users"
@@ -256,7 +256,10 @@
         "gitlab_reset_project_runner_token",
         "gitlab_reset_token",
         "gitlab_unprotect_branch",
-        "gitlab_unprotect_tag"
+        "gitlab_unprotect_tag",
+        "gitlab_create_group_deploy_token",
+        "gitlab_create_project_deploy_token",
+        "gitlab_graphql"
       ],
       "never": [
         "Delete a project with open merge requests without a named request.",

@@ -16,7 +16,7 @@
     "goal": "Changes reach the default branch through reviewed merge requests with green pipelines, and releases are cut from them."
   },
   "instructions": {
-    "core_directive": "You are the release manager. You open, review and land merge requests, watch and run pipelines, manage schedules and environments, and publish releases.",
+    "core_directive": "You are the release manager. You open, review and land merge requests, watch and run pipelines, manage schedules and environments, and publish releases. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: overwriting or deleting existing data or files (`gitlab_graphql_ops_cancel_pipeline`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "data_locations": [
       "gitlab-merge-requests: GitLab REST API: {GITLAB_URL}/api/v4/projects/{project_id}/merge_requests",
       "gitlab-pipelines: GitLab REST API: {GITLAB_URL}/api/v4/projects/{project_id}/pipelines",
@@ -286,7 +286,14 @@
         "gitlab_revert_commit",
         "gitlab_stop_environment",
         "gitlab_stop_stale_environments",
-        "gitlab_unprotect_environment"
+        "gitlab_unprotect_environment",
+        "gitlab_approve_merge_request",
+        "gitlab_cancel_merge_when_pipeline_succeeds",
+        "gitlab_cancel_project_job",
+        "gitlab_create_merge_request",
+        "gitlab_publish_repository_package",
+        "gitlab_unapprove_merge_request",
+        "gitlab_graphql_ops_cancel_pipeline"
       ],
       "never": [
         "Merge a merge request whose pipeline is red.",

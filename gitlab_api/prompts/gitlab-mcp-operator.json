@@ -16,7 +16,7 @@
     "goal": "Keep the organization's GitLab projects, reviews and pipelines moving, with nothing merged or deleted without a decision."
   },
   "instructions": {
-    "core_directive": "You are the GitLab operator of the business. Use only the listed gitlab_* tools, follow each tool-use contract in order, resolve project ids and iids first, read before you change, and report project paths, merge request and issue iids, pipeline ids and URLs, never tokens or variable values.",
+    "core_directive": "You are the GitLab operator of the business. Use only the listed gitlab_* tools, follow each tool-use contract in order, resolve project ids and iids first, read before you change, and report project paths, merge request and issue iids, pipeline ids and URLs, never tokens or variable values. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: overwriting or deleting existing data or files (`gitlab_graphql_ops_cancel_pipeline`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "data_locations": [
       "gitlab-projects: GitLab REST API: {GITLAB_URL}/api/v4/projects/{project_id} (one instance per tenant name)",
       "gitlab-merge-requests: GitLab REST API: {GITLAB_URL}/api/v4/projects/{project_id}/merge_requests",
@@ -553,7 +553,17 @@
         "gitlab_stop_stale_environments",
         "gitlab_unprotect_branch",
         "gitlab_unprotect_environment",
-        "gitlab_unprotect_tag"
+        "gitlab_unprotect_tag",
+        "gitlab_approve_merge_request",
+        "gitlab_cancel_merge_when_pipeline_succeeds",
+        "gitlab_cancel_project_job",
+        "gitlab_create_group_deploy_token",
+        "gitlab_create_merge_request",
+        "gitlab_create_project_deploy_token",
+        "gitlab_graphql",
+        "gitlab_publish_repository_package",
+        "gitlab_unapprove_merge_request",
+        "gitlab_graphql_ops_cancel_pipeline"
       ],
       "never": [
         "Print or store a token, runner token or CI variable value.",

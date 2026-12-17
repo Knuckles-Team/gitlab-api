@@ -226,3 +226,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T220 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R013 GitLab release manager agent.
 - [ ] T221 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R014 GitLab triage lead agent: issues are triaged and linked to work, and vulnerabilities are resolved.
 - [ ] T222 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R015 The connector declares what it provides to the core.
+- [ ] T223 [US1] CONN-GITLAB-API-CONNECTOR-CONTENT-R020 Every hand-written tool states its effect: read, write or destructive.
