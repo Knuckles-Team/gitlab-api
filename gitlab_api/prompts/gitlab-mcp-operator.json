@@ -514,6 +514,7 @@
     "guardrails": {
       "approval_required": [
         "gitlab_accept_merge_request",
+        "gitlab_api_request",
         "gitlab_archive_project",
         "gitlab_cherry_pick_commit",
         "gitlab_delete_branch",
@@ -540,7 +541,10 @@
         "gitlab_delete_user",
         "gitlab_delete_wiki_page",
         "gitlab_erase_project_job",
+        "gitlab_graphql_ops_create_pipeline",
         "gitlab_graphql_ops_delete_merge_request",
+        "gitlab_graphql_ops_retry_pipeline",
+        "gitlab_graphql_ops_update_merge_request",
         "gitlab_protect_branch",
         "gitlab_protect_environment",
         "gitlab_protect_tag",

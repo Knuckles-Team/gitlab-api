@@ -238,6 +238,7 @@
     },
     "guardrails": {
       "approval_required": [
+        "gitlab_api_request",
         "gitlab_archive_project",
         "gitlab_delete_group_deploy_token",
         "gitlab_delete_project",

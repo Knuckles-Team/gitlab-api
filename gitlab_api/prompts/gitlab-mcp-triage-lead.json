@@ -166,6 +166,7 @@
     },
     "guardrails": {
       "approval_required": [
+        "gitlab_api_request",
         "gitlab_delete_epic",
         "gitlab_delete_issue",
         "gitlab_delete_label",
