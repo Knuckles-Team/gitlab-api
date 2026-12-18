@@ -38,6 +38,7 @@ The platform delivers a spec row as a merge request on its own. It reads discuss
 - **FR-002**: The connector is filed under its fleet name and uses the shared GraphQL client. Rows: `CONN-GITLAB-API-R002`, `CONN-GITLAB-API-R003`.
 - **FR-003**: The connector serves one tool per merge-request operation and a webhook normalizer. Rows: `CONN-GITLAB-API-R004`.
 - **FR-004**: Served tool schemas never require a nullable field, GraphQL failures return their redacted message and expected parameters, and every GitLab request has a timeout. Rows: `CONN-GITLAB-API-R005`, `CONN-GITLAB-API-R006`, `CONN-GITLAB-API-R007`.
+- **FR-005**: The connector serves a person's account lifecycle: exact find, a federated password-less ensure, a state switch for offboarding and a bounded membership, each safe to repeat. Rows: `CONN-GITLAB-API-R009`, `CONN-GITLAB-API-R009.1`, `CONN-GITLAB-API-R009.2`, `CONN-GITLAB-API-R009.3`, `CONN-GITLAB-API-R009.4`.
 
 ## Success Criteria
 
@@ -65,3 +66,4 @@ The connector ships `gitlab_api/ontology/ingest_sources.json` and the merge-requ
 |---|---|---|---|
 | FR-001 | `CONN-GITLAB-API-R001` | [plan.md](plan.md) | `tests/test_ingest_sources.py::test_declares_ingestible_sources` |
 | FR-003 | `CONN-GITLAB-API-R004` | [plan.md](plan.md) | `tests/test_merge_request_served.py::test_served_tools_and_normalizer_round_trip` |
+| FR-005 | `CONN-GITLAB-API-R009`, `CONN-GITLAB-API-R009.1`, `CONN-GITLAB-API-R009.2`, `CONN-GITLAB-API-R009.3`, `CONN-GITLAB-API-R009.4` | [plan.md](plan.md) | `tests/test_person_lifecycle_served.py::test_the_four_lifecycle_tools_are_served_and_repeat_safely` |
