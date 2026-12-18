@@ -55,3 +55,21 @@ def test_a_tool_declared_destructive_is_served_destructive() -> None:
     for name, effect in declared_effects(PACKAGE).items():
         if effect == "destructive":
             assert served[name].annotations.destructive_hint is True
+
+
+USE_CASE_EFFECTS = {'gitlab_create_release': 'destructive', 'gitlab_update_issue': 'write'}
+
+
+def test_the_use_case_tools_declare_their_effect_in_the_table_and_when_served() -> None:
+    table = declared_effects(PACKAGE)
+    served = _served()
+    for name, effect in USE_CASE_EFFECTS.items():
+        assert table.get(name) == effect, name
+        tool = served[name]
+        assert (tool.meta or {}).get("effect") == effect, name
+        assert (getattr(tool.annotations, "destructive_hint", None) is True) == (
+            effect == "destructive"
+        ), name
+        assert (getattr(tool.annotations, "read_only_hint", None) is True) == (
+            effect == "read"
+        ), name

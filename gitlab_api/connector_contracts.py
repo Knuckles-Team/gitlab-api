@@ -2118,6 +2118,8 @@ ROLES: tuple[BusinessRole, ...] = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
+    "gitlab_update_issue": "write",
+    "gitlab_create_release": "destructive",
     "gitlab_graphql_ops_cancel_pipeline": "destructive",
     "gitlab_create_group_deploy_token": "destructive",
     "gitlab_create_project_deploy_token": "destructive",
