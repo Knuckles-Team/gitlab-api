@@ -1627,6 +1627,78 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
                 result=("result",),
                 refusals=(),
             ),
+            ToolStep(
+                "gitlab_find_user",
+                params=("email", "username", "provider", "extern_uid"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "USER_LOOKUP_AMBIGUOUS",
+                        "two accounts hold the looked-up value",
+                    ),
+                    Refusal("INVALID_INPUT", "no key or two keys were given"),
+                ),
+            ),
+            ToolStep(
+                "gitlab_ensure_federated_user",
+                params=(
+                    "username",
+                    "email",
+                    "name",
+                    "provider",
+                    "extern_uid",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "PASSWORD_NOT_ALLOWED",
+                        "the tool never accepts a password",
+                    ),
+                    Refusal(
+                        "ADMIN_NOT_ALLOWED",
+                        "the tool never makes an administrator",
+                    ),
+                    Refusal(
+                        "USER_EXISTS_UNLINKED",
+                        "the e-mail holds an account with no identity link",
+                    ),
+                    Refusal(
+                        "USER_LOOKUP_AMBIGUOUS",
+                        "two accounts hold the looked-up value",
+                    ),
+                    Refusal("INVALID_INPUT", "a required field is missing"),
+                ),
+            ),
+            ToolStep(
+                "gitlab_set_user_state",
+                params=("user_id", "state"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ADMIN_STATE_REFUSED",
+                        "an administrator or the caller's own account",
+                    ),
+                    Refusal("USER_NOT_FOUND", "no user holds the id"),
+                    Refusal("INVALID_INPUT", "the state is unknown"),
+                ),
+            ),
+            ToolStep(
+                "gitlab_set_member",
+                params=("scope", "scope_id", "user_id", "access_level"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_LEVEL_NOT_ALLOWED",
+                        "maintainer and owner are refused",
+                    ),
+                    Refusal(
+                        "MEMBER_SCOPE_NOT_FOUND",
+                        "the group or the project does not exist",
+                    ),
+                    Refusal("USER_NOT_FOUND", "no user holds the id"),
+                    Refusal("INVALID_INPUT", "the scope or the level is unknown"),
+                ),
+            ),
         ),
     ),
     ToolUseContract(
@@ -2020,8 +2092,12 @@ LINKS: tuple[SurfaceLink, ...] = (
         tools=(
             "gitlab_create_user",
             "gitlab_delete_user",
+            "gitlab_ensure_federated_user",
+            "gitlab_find_user",
             "gitlab_get_user",
             "gitlab_get_users",
+            "gitlab_set_member",
+            "gitlab_set_user_state",
             "gitlab_update_user",
         ),
         prompts=("gitlab-mcp-operator", "gitlab-mcp-project-administrator"),

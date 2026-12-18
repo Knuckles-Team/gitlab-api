@@ -468,6 +468,101 @@ class User(SecretSafeModel):
         return v
 
 
+class UserLookup(SecretSafeModel):
+    """The condensed answer of the person-lifecycle find tool (R009.1).
+
+    It carries at most one exactly matched user: id, username, state, the
+    administrator and external flags and the user's identities as provider
+    and external uid pairs. It carries no token, no password and no e-mail
+    of another user. No match answers ``found: false``, not an error.
+    """
+
+    model_config = ConfigDict(extra="allow")
+    __hash__ = object.__hash__
+    base_type: str | None = Field(default="UserLookup")
+    found: bool = Field(default=False, description="Whether an exact match exists.")
+    id: int | None = Field(default=None, description="The unique ID of the user.")
+    username: str | None = Field(
+        default=None, description="The username of the matched user."
+    )
+    state: str | None = Field(
+        default=None,
+        description="The state of the user: active, blocked or deactivated.",
+    )
+    is_admin: bool | None = Field(
+        default=None, description="Whether the user is an administrator."
+    )
+    is_external: bool | None = Field(
+        default=None, description="Whether the user is external."
+    )
+    identities: list[Identity] = Field(
+        default_factory=list,
+        description="The user's identities as provider and external uid pairs.",
+    )
+
+
+class FederatedEnsureResult(SecretSafeModel):
+    """The answer of the federated ensure tool (R009.2).
+
+    It holds the user id and one of ``created``, ``linked`` or ``unchanged``.
+    It never holds a password, a token or an administrator flag.
+    """
+
+    model_config = ConfigDict(extra="allow")
+    __hash__ = object.__hash__
+    base_type: str | None = Field(default="FederatedEnsureResult")
+    user_id: int | None = Field(default=None, description="The unique ID of the user.")
+    result: str = Field(
+        default="unchanged",
+        description="One of created, linked or unchanged.",
+    )
+
+
+class UserStateResult(SecretSafeModel):
+    """The answer of the user-state tool (R009.3).
+
+    It names the previous state, the requested state and whether a write
+    happened. It never deletes an account.
+    """
+
+    model_config = ConfigDict(extra="allow")
+    __hash__ = object.__hash__
+    base_type: str | None = Field(default="UserStateResult")
+    user_id: int | None = Field(default=None, description="The unique ID of the user.")
+    previous_state: str | None = Field(
+        default=None, description="The state the user held before the call."
+    )
+    state: str = Field(default="", description="The state the user now holds.")
+    result: str = Field(default="unchanged", description="One of changed or unchanged.")
+
+
+class MemberSetResult(SecretSafeModel):
+    """The answer of the bounded membership tool (R009.4).
+
+    It holds the scope, the scope id, the user id, the access level the
+    member now holds (``none`` removed the membership) and whether a write
+    happened. A level above developer never appears.
+    """
+
+    model_config = ConfigDict(extra="allow")
+    __hash__ = object.__hash__
+    base_type: str | None = Field(default="MemberSetResult")
+    scope: str | None = Field(
+        default=None, description="The scope of the membership: group or project."
+    )
+    scope_id: int | str | None = Field(
+        default=None, description="The id of the group or the project."
+    )
+    user_id: int | str | None = Field(
+        default=None, description="The unique ID of the member."
+    )
+    access_level: int | None = Field(
+        default=None,
+        description="The access level the member holds: 10, 20, 30 or none removed.",
+    )
+    result: str = Field(default="unchanged", description="One of changed or unchanged.")
+
+
 class Namespace(SecretSafeModel):
     model_config = ConfigDict(extra="allow")
     __hash__ = object.__hash__

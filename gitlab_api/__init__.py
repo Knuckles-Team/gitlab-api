@@ -8,17 +8,20 @@ from gitlab_api.auth import get_client
 from gitlab_api.scm_events import GitlabEventNormalizer
 
 #: Operations the SDK refuses to serve unless they declare the owner-approval
-#: flag (SCION-SCM-R003.3): every non-read method whose name holds the
-#: ``merge`` token.
+#: flag (SCION-SCM-R003.3): the merge-request state changes and the person
+#: lifecycle writes that grant, revoke or switch access.
 OWNER_APPROVAL_OPERATIONS: tuple[str, ...] = (
     "accept_merge_request",
     "approve_merge_request",
     "close_merge_request",
     "create_merge_request",
     "create_merge_request_discussion_note",
+    "ensure_federated_user",
     "mark_merge_request_ready",
     "resolve_merge_request_discussion",
+    "set_member",
     "set_merge_request_auto_merge",
+    "set_user_state",
     "unapprove_merge_request",
 )
 

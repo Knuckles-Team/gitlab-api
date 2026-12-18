@@ -30,11 +30,11 @@ Governing spec: [spec.md](spec.md).
 ## Row test entries
 
 - `CONN-GITLAB-API-R008`: `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.16.0,<0.17, reads uv.lock for a resolved 0.16.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
-- `CONN-GITLAB-API-R009`: `tests/test_person_lifecycle_served.py::test_the_four_lifecycle_tools_are_served_and_repeat_safely` (planned): the served listing holds the four tools, each marked as a write or read as its row says, and a repeat call changes nothing.
-- `CONN-GITLAB-API-R009.1`: `tests/test_person_lifecycle.py::test_find_user_matches_exactly_and_refuses_ambiguity` (planned): an exact e-mail returns one user with its identities, a fragment returns `found: false`, and two accounts with the same e-mail refuse `USER_LOOKUP_AMBIGUOUS`.
-- `CONN-GITLAB-API-R009.2`: `tests/test_person_lifecycle.py::test_ensure_federated_user_creates_linked_without_password_and_repeats` (planned): the recorded create request carries the identity link, `skip_confirmation` and `force_random_password` and no password; the second call reports `unchanged` and sends no write; a password argument refuses `PASSWORD_NOT_ALLOWED`.
-- `CONN-GITLAB-API-R009.3`: `tests/test_person_lifecycle.py::test_set_user_state_is_idempotent_and_never_blocks_an_administrator` (planned): blocking a blocked user sends no write and reports `unchanged`; blocking an administrator refuses `ADMIN_STATE_REFUSED`; the result names the previous state.
-- `CONN-GITLAB-API-R009.4`: `tests/test_person_lifecycle.py::test_set_member_is_idempotent_and_refuses_management_levels` (planned): adding at `reporter` twice sends one write; `owner` refuses `ACCESS_LEVEL_NOT_ALLOWED`; `none` removes and a second `none` reports `unchanged`.
+- `CONN-GITLAB-API-R009`: `tests/test_person_lifecycle_served.py::test_the_four_lifecycle_tools_are_served_and_repeat_safely`: the served listing holds the four tools, each marked as a write or read as its row says, and a repeat call changes nothing.
+- `CONN-GITLAB-API-R009.1`: `tests/test_person_lifecycle.py::test_find_user_matches_exactly_and_refuses_ambiguity`: an exact e-mail returns one user with its identities, a fragment returns `found: false`, and two accounts with the same e-mail refuse `USER_LOOKUP_AMBIGUOUS`.
+- `CONN-GITLAB-API-R009.2`: `tests/test_person_lifecycle.py::test_ensure_federated_user_creates_linked_without_password_and_repeats`: the recorded create request carries the identity link, `skip_confirmation` and `force_random_password` and no password; the second call reports `unchanged` and sends no write; a password argument refuses `PASSWORD_NOT_ALLOWED`.
+- `CONN-GITLAB-API-R009.3`: `tests/test_person_lifecycle.py::test_set_user_state_is_idempotent_and_never_blocks_an_administrator`: blocking a blocked user sends no write and reports `unchanged`; blocking an administrator refuses `ADMIN_STATE_REFUSED`; the result names the previous state.
+- `CONN-GITLAB-API-R009.4`: `tests/test_person_lifecycle.py::test_set_member_is_idempotent_and_refuses_management_levels`: adding at `reporter` twice sends one write; `owner` refuses `ACCESS_LEVEL_NOT_ALLOWED`; `none` removes and a second `none` reports `unchanged`.
 
 ## Failure modes
 

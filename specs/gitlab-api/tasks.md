@@ -27,8 +27,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T021 [US1] CONN-GITLAB-API-R007 Every GitLab request has a timeout.
 - [x] T022 [US1] CONN-GITLAB-API-R006.1 Typed GraphQL tools return a typed failure category.
 - [x] T023 [US1] CONN-GITLAB-API-R008 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
-- [ ] T024 [US1] CONN-GITLAB-API-R009 Serve the four person-lifecycle tools as a rollup and bind the hot-path test.
-- [ ] T025 [US1] CONN-GITLAB-API-R009.1 Serve `gitlab_find_user`: exact lookup by e-mail, username or identity link, typed ambiguity refusal.
-- [ ] T026 [US1] CONN-GITLAB-API-R009.2 Serve `gitlab_ensure_federated_user`: password-less linked create, idempotent, never administrator.
-- [ ] T027 [US1] CONN-GITLAB-API-R009.3 Serve `gitlab_set_user_state`: block, unblock, deactivate, activate; idempotent; administrator guard.
-- [ ] T028 [US1] CONN-GITLAB-API-R009.4 Serve `gitlab_set_member`: bounded access levels, idempotent add, change and remove.
+- [x] T024 [US1] CONN-GITLAB-API-R009 Serve the four person-lifecycle tools as a rollup and bind the hot-path test.
+- [x] T025 [US1] CONN-GITLAB-API-R009.1 Serve `gitlab_find_user`: exact lookup by e-mail, username or identity link, typed ambiguity refusal.
+- [x] T026 [US1] CONN-GITLAB-API-R009.2 Serve `gitlab_ensure_federated_user`: password-less linked create, idempotent, never administrator.
+- [x] T027 [US1] CONN-GITLAB-API-R009.3 Serve `gitlab_set_user_state`: block, unblock, deactivate, activate; idempotent; administrator guard.
+- [x] T028 [US1] CONN-GITLAB-API-R009.4 Serve `gitlab_set_member`: bounded access levels, idempotent add, change and remove.
