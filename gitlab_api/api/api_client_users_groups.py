@@ -13,6 +13,7 @@ from scion_sdk.exceptions import (
     ParameterError,
     RefusalError,
 )
+from scion_sdk.mcp.destructive import destructive_operation
 
 from gitlab_api.gitlab_input_models import (
     DeployTokenModel,
@@ -1866,6 +1867,10 @@ class GitLabApiUsersGroups(GitLabApiBase):
                 f"INVALID_INPUT: undeclared arguments: {sorted(extra)}",
             )
 
+    # Row: CONN-GITLAB-API-R009.2
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def ensure_federated_user(
         self,
         *,
@@ -1882,6 +1887,11 @@ class GitLabApiUsersGroups(GitLabApiBase):
     ) -> Response:
         """
         Ensure a federated user exists with its identity link and no local password.
+
+        A person-lifecycle write: the served tool carries the destructive
+        effect, the owner-approval gate until ``approval_required`` lands. The
+        injected ``confirm`` argument is the second layer; the approval comes
+        from arbora's plan and the owner, never from this flag.
 
         The write tool behind ``gitlab_ensure_federated_user``. The user is
         found by the identity link, then by e-mail. No match creates the user
@@ -2009,6 +2019,10 @@ class GitLabApiUsersGroups(GitLabApiBase):
             data=FederatedEnsureResult(user_id=created.get("id"), result="created"),
         )
 
+    # Row: CONN-GITLAB-API-R009.3
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def set_user_state(
         self,
         *,
@@ -2018,6 +2032,11 @@ class GitLabApiUsersGroups(GitLabApiBase):
     ) -> Response:
         """
         Set a user's state: active, blocked or deactivated.
+
+        A person-lifecycle write: the served tool carries the destructive
+        effect, the owner-approval gate until ``approval_required`` lands. The
+        injected ``confirm`` argument is the second layer; the approval comes
+        from arbora's plan and the owner, never from this flag.
 
         The write tool behind ``gitlab_set_user_state``. The current state is
         read first (GET /users/:id); a user already in the state reports
@@ -2104,6 +2123,10 @@ class GitLabApiUsersGroups(GitLabApiBase):
             ),
         )
 
+    # Row: CONN-GITLAB-API-R009.4
+    # The destructive effect is the owner-approval gate until the SDK's
+    # approval_required lands: arbora's plan and the owner approve through it.
+    @destructive_operation
     def set_member(
         self,
         *,
@@ -2116,6 +2139,11 @@ class GitLabApiUsersGroups(GitLabApiBase):
     ) -> Response:
         """
         Add, change or remove a group or project member at a bounded access level.
+
+        A person-lifecycle write: the served tool carries the destructive
+        effect, the owner-approval gate until ``approval_required`` lands. The
+        injected ``confirm`` argument is the second layer; the approval comes
+        from arbora's plan and the owner, never from this flag.
 
         The write tool behind ``gitlab_set_member``. The scope is ``group`` or
         ``project``, its id and a user id; ``access_level`` is ``guest`` (10),

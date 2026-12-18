@@ -62,7 +62,9 @@ class LifecycleGitlab:
 
 async def _call(client: Client, tool: str, args: dict, *, write: bool = False):
     if write:
-        args = {**args, "approval_ref": APPROVAL_REF}
+        # The owner approval is the approval_ref; the injected confirm is the
+        # second layer, and a client that cannot elicit sets it true.
+        args = {**args, "approval_ref": APPROVAL_REF, "confirm": True}
     return await client.call_tool(
         tool, args, raise_on_error=False, meta=APPROVAL if write else None
     )
