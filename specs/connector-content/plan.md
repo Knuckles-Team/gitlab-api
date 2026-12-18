@@ -59,10 +59,6 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 2. `CONN-GITLAB-API-CONNECTOR-CONTENT-R002`: the `gitlab-mcp` console script (`scion_sdk.cli:serve`) loads `gitlab_api:connector` (`gitlab_api/__init__.py:9`) whose packaged `gitlab_api/ontology/gitlab.ttl` is served as the `ontology://` resource and ingested into medulla.
 3. `CONN-GITLAB-API-CONNECTOR-CONTENT-R004`: `gitlab_api:connector` (`gitlab_api/__init__.py:9`) serves `gitlab_api/ontology/gitlab.ttl` and the `SCHEMA_MAPPINGS` of `gitlab_api/connector_sources.py:107`, which medulla uses to answer competency-question paths.
 4. `CONN-GITLAB-API-CONNECTOR-CONTENT-R005`: `gitlab_api:connector` (`gitlab_api/__init__.py:9`) serves `SOURCES` in `gitlab_api/connector_sources.py:11` whose `edges` lists (lines 27 and 66) are turned into owner, author and assignee edges by SDK ingest.
-5. `CONN-GITLAB-API-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `gitlab_api/prompts/gitlab-mcp-operator.json` served by the SDK from the package.
-6. `CONN-GITLAB-API-CONNECTOR-CONTENT-R012`: MCP `prompts/list` -> `gitlab_api/prompts/gitlab-mcp-project-administrator.json` served by the SDK from the package.
-7. `CONN-GITLAB-API-CONNECTOR-CONTENT-R013`: MCP `prompts/list` -> `gitlab_api/prompts/gitlab-mcp-release-manager.json` served by the SDK from the package.
-8. `CONN-GITLAB-API-CONNECTOR-CONTENT-R014`: MCP `prompts/list` -> `gitlab_api/prompts/gitlab-mcp-triage-lead.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

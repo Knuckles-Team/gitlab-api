@@ -43,10 +43,6 @@ The `gitlab-mcp` server serves its packaged skills, prompts and ontology to any 
 - **FR-003**: Competency-question paths. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R004`.
 - **FR-004**: Owner and assignee edges. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R005`.
 - **FR-005**: Pack extends only the core ontology. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R008`.
-- **FR-006**: GitLab operator agent. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R011`.
-- **FR-007**: GitLab project administrator agent. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R012`.
-- **FR-008**: GitLab release manager agent. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R013`.
-- **FR-009**: GitLab triage lead agent: issues are triaged and linked to work, and vulnerabilities are resolved. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R014`.
 
 ## Success Criteria
 
@@ -55,10 +51,6 @@ The `gitlab-mcp` server serves its packaged skills, prompts and ontology to any 
 - **SC-003**: The test finds no shared-class declaration, the `state` domain on `Issue` and no null mapping. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R004`.
 - **SC-004**: `tests/test_catalog_edges.py::test_every_declared_edge_is_an_ontology_property_of_its_record_type` and `::test_project_and_issue_references_become_owner_and_assignee_edges`. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R005`.
 - **SC-005**: No pack term redeclares a core term and no retired IRI base remains. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R008`.
-- **SC-006**: The prompt `gitlab-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R011`.
-- **SC-007**: The prompt `gitlab-mcp-project-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R012`.
-- **SC-008**: The prompt `gitlab-mcp-release-manager` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R013`.
-- **SC-009**: The prompt `gitlab-mcp-triage-lead` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-GITLAB-API-CONNECTOR-CONTENT-R014`.
 
 ## Assumptions
 
@@ -74,10 +66,6 @@ The `gitlab-mcp` server serves its packaged skills, prompts and ontology to any 
 | FR-003 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
-| FR-006 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
-| FR-007 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R012` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
-| FR-008 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R013` | [plan.md](plan.md) | T-010 | [test-spec.md](test-spec.md) |
-| FR-009 | `CONN-GITLAB-API-CONNECTOR-CONTENT-R014` | [plan.md](plan.md) | T-011 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 
