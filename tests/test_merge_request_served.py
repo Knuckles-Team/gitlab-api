@@ -49,26 +49,28 @@ def _routes() -> dict:
     }
 
 
-APPROVAL = {"arbora/approval_ref": "owner-1"}
-
-
 async def _call(
     client: Client,
     tool: str,
     args: dict,
+    verifier,
     *,
-    approved: bool = False,
     write: bool = False,
 ):
+    """Call a tool; a write carries an SDK test approval bound to exactly this call."""
+    meta = None
     if write:
-        args = {**args, "approval_ref": "owner-1"}
-    meta = APPROVAL if approved or write else None
+        reference = verifier.issue(tool, args)
+        # The tool states it is owner-approved by the argument; the serving
+        # gate redeems the same reference from the request metadata.
+        args = {**args, "approval_ref": reference}
+        meta = {"arbora/approval_ref": reference}
     return await client.call_tool(tool, args, raise_on_error=False, meta=meta)
 
 
 @pytest.mark.spec("CONN-GITLAB-API-R004.14")
 @pytest.mark.anyio
-async def test_served_tools_and_normalizer_round_trip(monkeypatch):
+async def test_served_tools_and_normalizer_round_trip(monkeypatch, approval_verifier):
     fake = FakeGitlab(monkeypatch, _routes())
     _, mcp = build_server("gitlab_api", command_args=[])
     async with Client(mcp) as client:
@@ -97,6 +99,7 @@ async def test_served_tools_and_normalizer_round_trip(monkeypatch):
                 client,
                 tool,
                 args,
+                approval_verifier,
                 write="merge_request_" in tool and not tool.startswith("gitlab_get"),
             )
             assert not result.is_error, (tool, result)
@@ -106,13 +109,14 @@ async def test_served_tools_and_normalizer_round_trip(monkeypatch):
                 client,
                 "gitlab_set_merge_request_auto_merge",
                 {**IDS, "sha": HEAD},
-                approved=False,
+                approval_verifier,
             )
         assert len(fake.writes()) == before
         armed = await _call(
             client,
             "gitlab_set_merge_request_auto_merge",
             {**IDS, "sha": HEAD},
+            approval_verifier,
             write=True,
         )
         assert not armed.is_error
@@ -121,6 +125,7 @@ async def test_served_tools_and_normalizer_round_trip(monkeypatch):
             client,
             "gitlab_set_merge_request_auto_merge",
             {**IDS, "sha": OTHER_HEAD},
+            approval_verifier,
             write=True,
         )
         assert stale.is_error
