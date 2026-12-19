@@ -32,3 +32,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T026 [US1] CONN-GITLAB-API-R009.2 Serve `gitlab_ensure_federated_user`: password-less linked create, idempotent, never administrator.
 - [x] T027 [US1] CONN-GITLAB-API-R009.3 Serve `gitlab_set_user_state`: block, unblock, deactivate, activate; idempotent; administrator guard.
 - [x] T028 [US1] CONN-GITLAB-API-R009.4 Serve `gitlab_set_member`: bounded access levels, idempotent add, change and remove.
+- [ ] T029 [US1] CONN-GITLAB-API-R009.1.1 Serve the exact username lookup: send GitLab's `username=` parameter, never a fuzzy `search`.
+- [ ] T030 [US1] CONN-GITLAB-API-R009.1.2 Page every e-mail `search` to the end with `per_page=100` and the upstream pagination headers.
+- [ ] T031 [US1] CONN-GITLAB-API-R009.1.3 Refuse `USER_LOOKUP_TOO_BROAD` when a lookup outgrows the hard cap, never truncating.
+- [ ] T032 [US1] CONN-GITLAB-API-R009.1.4 Page the identity-link lookup like every other lookup, no page-size shortcut.
