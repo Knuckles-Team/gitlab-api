@@ -1636,6 +1636,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
                         "USER_LOOKUP_AMBIGUOUS",
                         "two accounts hold the looked-up value",
                     ),
+                    Refusal(
+                        "USER_LOOKUP_TOO_BROAD",
+                        "the lookup holds more pages than the hard cap allows",
+                    ),
                     Refusal("INVALID_INPUT", "no key or two keys were given"),
                 ),
             ),
@@ -1665,6 +1669,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
                     Refusal(
                         "USER_LOOKUP_AMBIGUOUS",
                         "two accounts hold the looked-up value",
+                    ),
+                    Refusal(
+                        "USER_LOOKUP_TOO_BROAD",
+                        "the lookup holds more pages than the hard cap allows",
                     ),
                     Refusal("INVALID_INPUT", "a required field is missing"),
                 ),

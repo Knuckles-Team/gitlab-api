@@ -1,6 +1,8 @@
 #!/usr/bin/python
 
 import logging
+import re
+from enum import StrEnum
 from typing import Any, TypeVar
 
 import requests
@@ -44,6 +46,24 @@ from gitlab_api.gitlab_response_models import (
 T = TypeVar("T")
 
 from gitlab_api.api.api_client_base import GitLabApiBase
+
+
+class UserLookupRefusal(StrEnum):
+    """The stable refusal codes the user lookup serves (R009.1)."""
+
+    AMBIGUOUS = "USER_LOOKUP_AMBIGUOUS"
+    TOO_BROAD = "USER_LOOKUP_TOO_BROAD"
+
+
+#: Every page of a user lookup asks GitLab for this many users
+#: (CONN-GITLAB-API-R009.1.2): the largest page, so the lookup follows the
+#: fewest pages it can, without a page-size shortcut.
+USER_LOOKUP_PAGE_SIZE = 100
+
+#: The hard cap of a user lookup (CONN-GITLAB-API-R009.1.3): a lookup that
+#: still holds a next page after this many pages refuses instead of
+#: answering a truncated set.
+USER_LOOKUP_MAX_PAGES = 10
 
 
 class GitLabApiUsersGroups(GitLabApiBase):
@@ -1747,18 +1767,23 @@ class GitLabApiUsersGroups(GitLabApiBase):
         """
         Find one user by e-mail, username or identity link, exactly.
 
-        The read-only tool behind ``gitlab_find_user``. GET /users is narrowed
-        to the exact value (``search`` for e-mail and username, the documented
-        ``provider``+``extern_uid`` lookup for an identity link) and the answer
+        The read-only tool behind ``gitlab_find_user``. The username is asked
+        for with GitLab's exact ``username=`` parameter, the e-mail pages
+        through every ``search`` result and the identity link keeps the
+        documented ``provider``+``extern_uid`` lookup. Every lookup pages with
+        ``per_page=100`` and follows the upstream pagination headers to the
+        end, so no page-size shortcut hides a user who exists, and the answer
         keeps only exact matches, never a search fragment. One exact match
         returns one condensed user with its identities; no match answers a
         typed empty result (``found: false``), not an error. Two accounts with
-        the same value refuse ``USER_LOOKUP_AMBIGUOUS``; no key or two keys
-        refuse ``INVALID_INPUT``. The result carries no token, no password and
-        no e-mail of another user.
+        the same value refuse ``USER_LOOKUP_AMBIGUOUS``; a lookup that
+        outgrows the hard cap refuses ``USER_LOOKUP_TOO_BROAD`` instead of
+        truncating; no key or two keys refuse ``INVALID_INPUT``. The result
+        carries no token, no password and no e-mail of another user.
 
         Raises:
-            RefusalError: With code INVALID_INPUT or USER_LOOKUP_AMBIGUOUS.
+            RefusalError: With code INVALID_INPUT, USER_LOOKUP_AMBIGUOUS or
+                USER_LOOKUP_TOO_BROAD.
         """
         identity_complete = provider is not None and extern_uid is not None
         identity_partial = (provider is None) != (extern_uid is None)
@@ -1770,22 +1795,13 @@ class GitLabApiUsersGroups(GitLabApiBase):
                 "provider with extern_uid",
             )
         if identity_complete:
-            params = {
-                "provider": provider,
-                "extern_uid": extern_uid,
-                "per_page": 2,
-            }
+            params = {"provider": provider, "extern_uid": extern_uid}
+        elif username is not None:
+            params = {"username": username}
         else:
-            value = email if email is not None else username
-            params = {"search": value, "per_page": 2}
-        response = self._session.get(
-            url=f"{self.url}/users",
-            params=params,
-            headers=self.headers,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        users = payload if isinstance(payload, list) else []
+            assert email is not None
+            params = {"search": email}
+        users, response = self._lookup_users(params)
         if identity_complete:
             assert provider is not None and extern_uid is not None
             carrying = [user for user in users if user.get("identities")]
@@ -1819,8 +1835,9 @@ class GitLabApiUsersGroups(GitLabApiBase):
             return Response(response=response, data=UserLookup(found=False))
         if len(matches) > 1:
             raise RefusalError(
-                "USER_LOOKUP_AMBIGUOUS",
-                f"USER_LOOKUP_AMBIGUOUS: {len(matches)} accounts hold the value",
+                UserLookupRefusal.AMBIGUOUS,
+                f"{UserLookupRefusal.AMBIGUOUS}: "
+                f"{len(matches)} accounts hold the value",
             )
         user = matches[0]
         lookup = UserLookup(
@@ -1839,6 +1856,40 @@ class GitLabApiUsersGroups(GitLabApiBase):
             ],
         )
         return Response(response=response, data=lookup)
+
+    def _lookup_users(
+        self, params: dict[str, Any]
+    ) -> tuple[list[Any], requests.Response]:
+        """Every page of one user lookup, or the typed too-broad refusal.
+
+        The lookup pages with ``per_page=`` ``USER_LOOKUP_PAGE_SIZE`` and
+        follows the upstream pagination headers (``x-next-page``, then the
+        ``Link`` header's ``rel="next"``) to the end, so no page-size
+        shortcut hides a user who exists. A lookup that still holds a next
+        page after ``USER_LOOKUP_MAX_PAGES`` pages refuses
+        ``USER_LOOKUP_TOO_BROAD`` instead of answering a truncated set
+        (CONN-GITLAB-API-R009.1.3).
+        """
+        page_params = {**params, "per_page": USER_LOOKUP_PAGE_SIZE}
+        users: list[Any] = []
+        for _ in range(USER_LOOKUP_MAX_PAGES):
+            response = self._session.get(
+                url=f"{self.url}/users",
+                params=page_params,
+                headers=self.headers,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            users.extend(payload if isinstance(payload, list) else [])
+            next_page = _next_page(response)
+            if next_page is None:
+                return users, response
+            page_params["page"] = next_page
+        raise RefusalError(
+            UserLookupRefusal.TOO_BROAD,
+            f"{UserLookupRefusal.TOO_BROAD}: the lookup holds more than "
+            f"{USER_LOOKUP_MAX_PAGES} pages of {USER_LOOKUP_PAGE_SIZE} users",
+        )
 
     @staticmethod
     def _refuse_lifecycle_extras(extra: dict[str, Any]) -> None:
@@ -2268,6 +2319,26 @@ class GitLabApiUsersGroups(GitLabApiBase):
                 result="changed",
             ),
         )
+
+
+def _next_page(response: requests.Response) -> int | None:
+    """The page the upstream points to next, or ``None`` at the end.
+
+    GitLab answers ``x-next-page`` while a next page exists and carries the
+    same pointer in the ``Link`` header's ``rel="next"``; either one pages
+    the lookup on, and a reply with neither ends it
+    (CONN-GITLAB-API-R009.1.2).
+    """
+    header = (response.headers.get("x-next-page") or "").strip()
+    if header.isdigit():
+        return int(header)
+    link = response.headers.get("Link") or ""
+    for part in link.split(","):
+        if 'rel="next"' in part:
+            match = re.search(r"[?&]page=(\d+)", part)
+            if match:
+                return int(match.group(1))
+    return None
 
 
 def _bounded_member_level(access_level: str | int | None) -> int | None:
