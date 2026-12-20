@@ -23,6 +23,7 @@ from typing import Any
 
 from scion_sdk.config import setting
 from scion_sdk.mcp.concurrency import run_blocking
+from scion_sdk.mcp.destructive import destructive_operation
 
 from gitlab_api.auth import get_client
 
@@ -65,29 +66,42 @@ def register_misc_tools(mcp: FastMCP):
         Multi-tenancy is driven by the shared scion-sdk XDG config
         (``gitlab_instances`` in ~/.config/scion-sdk/config.json). Falls back to the
         single-host GITLAB_URL/GITLAB_TOKEN.
+
+        The payload is the closed ``GitlabInstanceListView`` model: fixed
+        fields picked from the registry by allowlist, so a new registry
+        field never leaks (R010.3).
         """
         from gitlab_api.instances import instance_summaries
+        from gitlab_api.tool_effects import GitlabInstanceListView, instance_view
 
-        return {"instances": instance_summaries()}
+        return GitlabInstanceListView(
+            instances=[instance_view(summary) for summary in instance_summaries()]
+        ).model_dump()
 
     @mcp.tool(tags={"misc", "multitenant"}, annotations={"readOnlyHint": True})
     async def gitlab_instances_get(
         name: str = Field(description="Instance name."), ctx: Context | None = None
     ) -> Any:
-        """Read one configured GitLab tenant: url, whether a token and a TLS profile are set."""
+        """Read one configured GitLab tenant: url, whether a token and a TLS profile are set.
+
+        The payload is the closed ``GitlabInstanceView`` model (R010.3): the
+        credential presence is the ``auth_configured`` boolean, never the
+        credential. An unknown or unconfigured instance is a raised refusal.
+        """
         from gitlab_api.instances import get_instance
+        from gitlab_api.tool_effects import GitlabInstanceView
 
         inst = get_instance(name or None)
         if inst is None:
-            return {"error": f"instance '{name}' not configured"}
-        return {
-            "name": inst.name,
-            "url": inst.url,
-            "tls_profile_configured": bool(inst.tls_profile_name),
-            "has_token": bool(inst.token),
-        }
+            raise ValueError(f"instance '{name}' not configured")
+        return GitlabInstanceView(
+            name=inst.name,
+            url=inst.url,
+            tls_profile_configured=bool(inst.tls_profile_name),
+            auth_configured=bool(inst.token),
+        ).model_dump()
 
-    @mcp.tool(tags={"misc", "kg"})
+    @mcp.tool(tags={"misc", "kg"}, annotations={"readOnlyHint": True})
     async def gitlab_ingest_projects(
         membership: bool | None = Field(
             default=None, description="Only projects the caller is a member of."
@@ -128,7 +142,7 @@ def register_misc_tools(mcp: FastMCP):
         result = await ingest_projects(projects)
         return {"listed": len(projects), "ingested": result}
 
-    @mcp.tool(tags={"misc", "kg"})
+    @mcp.tool(tags={"misc", "kg"}, annotations={"readOnlyHint": True})
     async def gitlab_ingest_pipelines(
         project_id: str = Field(
             description="GitLab project id or URL-encoded path to ingest recent pipeline runs for."
@@ -180,7 +194,10 @@ def register_graphql_ops_tools(mcp: FastMCP):
     """Typed GitLab GraphQL operations that have no REST tool."""
     from gitlab_api.auth import get_graphql_client
 
-    rw = {"readOnlyHint": False, "destructiveHint": False}
+    # The typed GraphQL writes run mutations: served destructive with the
+    # explicit @destructive_operation declaration on the served function
+    # (R010.4); the annotation the alignment serves matches.
+    rw = {"readOnlyHint": False, "destructiveHint": True}
 
     @mcp.tool(tags={"graphql_ops"}, annotations={"readOnlyHint": True})
     async def gitlab_graphql_ops_get_job(
@@ -193,6 +210,7 @@ def register_graphql_ops_tools(mcp: FastMCP):
         return await run_blocking(client.get_job, project_id=project_id, job_id=job_id)
 
     @mcp.tool(tags={"graphql_ops"}, annotations=rw)
+    @destructive_operation
     async def gitlab_graphql_ops_create_pipeline(
         project_id: str = Field(description="Project id or full path."),
         ref: str = Field(description="Branch, tag or SHA to run the pipeline on."),
@@ -208,6 +226,7 @@ def register_graphql_ops_tools(mcp: FastMCP):
         )
 
     @mcp.tool(tags={"graphql_ops"}, annotations=rw)
+    @destructive_operation
     async def gitlab_graphql_ops_retry_pipeline(
         project_id: str = Field(description="Project id or full path."),
         pipeline_id: int = Field(description="Pipeline id."),
@@ -220,6 +239,7 @@ def register_graphql_ops_tools(mcp: FastMCP):
         )
 
     @mcp.tool(tags={"graphql_ops"}, annotations=rw)
+    @destructive_operation
     async def gitlab_graphql_ops_cancel_pipeline(
         project_id: str = Field(description="Project id or full path."),
         pipeline_id: int = Field(description="Pipeline id."),
@@ -232,6 +252,7 @@ def register_graphql_ops_tools(mcp: FastMCP):
         )
 
     @mcp.tool(tags={"graphql_ops"}, annotations=rw)
+    @destructive_operation
     async def gitlab_graphql_ops_update_merge_request(
         project_id: str = Field(description="Project id or full path."),
         merge_request_iid: int = Field(description="Merge request iid."),
@@ -257,6 +278,7 @@ def register_graphql_ops_tools(mcp: FastMCP):
         tags={"graphql_ops"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
     )
+    @destructive_operation
     async def gitlab_graphql_ops_delete_merge_request(
         project_id: str = Field(description="Project id or full path."),
         merge_request_iid: int = Field(description="Merge request iid."),
@@ -282,7 +304,11 @@ def register_graphql_ops_tools(mcp: FastMCP):
 def register_graphql_tools(mcp: FastMCP):
     from gitlab_api.auth import get_graphql_client
 
-    @mcp.tool(tags={"graphql"})
+    @mcp.tool(
+        tags={"graphql"},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
+    @destructive_operation
     async def gitlab_graphql(
         query: str = Field(
             description="The raw GraphQL query or mutation string to execute against the GitLab API."
@@ -320,7 +346,7 @@ def register_graphql_tools(mcp: FastMCP):
         except Exception as e:
             return {"error": f"GraphQL execution failed: {type(e).__name__}"}
 
-    @mcp.tool(tags={"graphql"})
+    @mcp.tool(tags={"graphql"}, annotations={"readOnlyHint": True})
     async def gitlab_discover_graphql_schema(
         type_name: str | None = Field(
             default=None,
