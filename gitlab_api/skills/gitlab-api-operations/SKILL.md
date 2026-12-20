@@ -189,6 +189,10 @@ Create, change and delete users. Contract steps, in order:
 3. `gitlab_get_user`(; optional username, active, blocked, external, humans, exclude_internal)
 4. `gitlab_get_users`(; optional username, active, blocked, external, humans, exclude_internal)
 5. `gitlab_update_user`(; optional username, active, blocked, external, humans, exclude_internal)
+6. `gitlab_find_user`(; optional email, username, provider, extern_uid) (read-only: exact match, never a fragment)
+7. `gitlab_ensure_federated_user`(; optional username, email, name, provider, extern_uid, external, can_create_group, projects_limit, link_existing) (write: approval_ref required; never accepts a password)
+8. `gitlab_set_user_state`(; optional user_id, state) (write: approval_ref required; never blocks an administrator)
+9. `gitlab_set_member`(; optional scope, scope_id, user_id, access_level, expires_at) (write: approval_ref required; never grants maintainer or owner)
 
 ### ingest-projects
 

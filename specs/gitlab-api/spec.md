@@ -38,6 +38,7 @@ The platform delivers a spec row as a merge request on its own. It reads discuss
 - **FR-002**: The connector is filed under its fleet name and uses the shared GraphQL client. Rows: `CONN-GITLAB-API-R002`, `CONN-GITLAB-API-R003`.
 - **FR-003**: The connector serves one tool per merge-request operation and a webhook normalizer. Rows: `CONN-GITLAB-API-R004`.
 - **FR-004**: Served tool schemas never require a nullable field, GraphQL failures return their redacted message and expected parameters, and every GitLab request has a timeout. Rows: `CONN-GITLAB-API-R005`, `CONN-GITLAB-API-R006`, `CONN-GITLAB-API-R007`.
+- **FR-005**: The connector serves a person's account lifecycle: exact find, a federated password-less ensure, a state switch for offboarding and a bounded membership, each safe to repeat. Rows: `CONN-GITLAB-API-R009`, `CONN-GITLAB-API-R009.1`, `CONN-GITLAB-API-R009.2`, `CONN-GITLAB-API-R009.3`, `CONN-GITLAB-API-R009.4`.
 
 ## Success Criteria
 
@@ -65,3 +66,29 @@ The connector ships `gitlab_api/ontology/ingest_sources.json` and the merge-requ
 |---|---|---|---|
 | FR-001 | `CONN-GITLAB-API-R001` | [plan.md](plan.md) | `tests/test_ingest_sources.py::test_declares_ingestible_sources` |
 | FR-003 | `CONN-GITLAB-API-R004` | [plan.md](plan.md) | `tests/test_merge_request_served.py::test_served_tools_and_normalizer_round_trip` |
+| FR-005 | `CONN-GITLAB-API-R009`, `CONN-GITLAB-API-R009.1`, `CONN-GITLAB-API-R009.2`, `CONN-GITLAB-API-R009.3`, `CONN-GITLAB-API-R009.4` | [plan.md](plan.md) | `tests/test_person_lifecycle_served.py::test_the_four_lifecycle_tools_are_served_and_repeat_safely` |
+
+## Cross-connector use cases
+
+The person-lifecycle classes the gitlab-api connector serves — the GitLab user, its identity link, the account state and the group and project membership — join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which people onboarded as external users hold a membership in which explicitly granted projects?
+
+- Join keys: the onboarded person's identity link — the provider and extern_uid pair gitlab_find_user and gitlab_ensure_federated_user match exactly — joined to the granted project. The connector serves the person as core:IdentityUser, the declared core class for an identity-provider account, and the project as :Project. No membership class between a person and a project is declared in this pack, so the join rides the nearest declared membership: core:memberOfGroup holds the person in a core:IdentityGroup, served as :GitLabGroup, and :partOfGroup ties each explicitly granted :Project to that group.
+- OWL: core:IdentityUser rdfs:subClassOf core:Person. core:memberOfGroup rdfs:domain core:IdentityUser ; rdfs:range core:IdentityGroup. :GitLabGroup rdfs:subClassOf core:IdentityGroup. :partOfGroup rdfs:domain :Project ; rdfs:range :GitLabGroup.
+- SHACL: every onboarded external user that follows core:memberOfGroup resolves to a declared core:IdentityGroup, and every explicitly granted project that follows :partOfGroup resolves to a declared :GitLabGroup.
+- UQL: SELECT ?u ?g ?p WHERE { ?u a core:IdentityUser ; core:memberOfGroup ?g . ?g a gitlab:GitLabGroup . ?p gitlab:partOfGroup ?g ; a gitlab:Project }.
+
+### CQ-2 Which people switched off at offboarding still hold the issues they authored?
+
+- Join keys: the person's user id and the account state the offboarding step sets, carried on the declared core:accountStatus, joined to the issue the person opened through :issueAuthoredBy.
+- OWL: core:accountStatus rdfs:domain core:IdentityUser ; rdfs:range xsd:string. :issueAuthoredBy rdfs:subPropertyOf :authoredBy ; rdfs:domain core:Issue ; rdfs:range core:Person.
+- SHACL: every issue that follows :issueAuthoredBy resolves to a declared core:Person, and every person gitlab_set_user_state switches off carries that state on the declared core:accountStatus.
+- UQL: SELECT ?u ?i WHERE { ?u a core:IdentityUser ; core:accountStatus ?s . ?i a core:Issue ; gitlab:issueAuthoredBy ?u }.
+
+### CQ-3 Which served projects are owned by which people through the projectOwnedBy link?
+
+- Join keys: the served project identity and the person who owns it through :projectOwnedBy, the declared sub-property of core:ownedBy. Offboarding blocks the account and keeps the user's projects, so this join stays traceable after the state switch.
+- OWL: :projectOwnedBy rdfs:subPropertyOf core:ownedBy ; rdfs:domain :Project ; rdfs:range core:Person. :Project rdfs:subClassOf core:SoftwareProject.
+- SHACL: every served project that follows :projectOwnedBy resolves to a declared core:Person.
+- UQL: SELECT ?p ?u WHERE { ?p a gitlab:Project ; gitlab:projectOwnedBy ?u . ?u a core:Person }.
