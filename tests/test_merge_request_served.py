@@ -61,7 +61,10 @@ async def _call(
     write: bool = False,
 ):
     if write:
-        args = {**args, "approval_ref": "owner-1"}
+        # The owner approval is the approval_ref; the injected confirm is the
+        # second layer every declared write now carries (R010.1), and a client
+        # that cannot elicit sets it true.
+        args = {**args, "approval_ref": "owner-1", "confirm": True}
     meta = APPROVAL if approved or write else None
     return await client.call_tool(tool, args, raise_on_error=False, meta=meta)
 
@@ -73,9 +76,21 @@ async def test_served_tools_and_normalizer_round_trip(monkeypatch):
     _, mcp = build_server("gitlab_api", command_args=[])
     async with Client(mcp) as client:
         listed = {t.name for t in await client.list_tools()}
+        # The four reads below are served destructive like every write-class
+        # tool (R010.2): their calls carry the approval meta the admission
+        # layer requires of a destructive call, and the three whose served
+        # schema carries the injected confirm pass it; gitlab_get_project_
+        # merge_request registers from its plain GET method, so it has no
+        # confirm parameter. gitlab_get_pipeline_jobs stays a plain read.
+        destructive_reads = {
+            "gitlab_get_project_merge_request",
+            "gitlab_get_merge_request_discussions",
+            "gitlab_get_merge_request_pipelines",
+            "gitlab_get_approval_state_merge_requests",
+        }
         for tool, args in (
             ("gitlab_get_project_merge_request", IDS),
-            ("gitlab_get_merge_request_discussions", IDS),
+            ("gitlab_get_merge_request_discussions", {**IDS, "confirm": True}),
             (
                 "gitlab_resolve_merge_request_discussion",
                 {**IDS, "discussion_id": "d1"},
@@ -84,13 +99,13 @@ async def test_served_tools_and_normalizer_round_trip(monkeypatch):
                 "gitlab_create_merge_request_discussion_note",
                 {**IDS, "discussion_id": "d1", "body": "ok"},
             ),
-            ("gitlab_get_merge_request_pipelines", IDS),
+            ("gitlab_get_merge_request_pipelines", {**IDS, "confirm": True}),
             (
                 "gitlab_get_pipeline_jobs",
                 {"project_id": PROJECT, "pipeline_id": 900},
             ),
             ("gitlab_mark_merge_request_ready", {**IDS}),
-            ("gitlab_get_approval_state_merge_requests", IDS),
+            ("gitlab_get_approval_state_merge_requests", {**IDS, "confirm": True}),
         ):
             assert tool in listed, tool
             result = await _call(
@@ -98,6 +113,7 @@ async def test_served_tools_and_normalizer_round_trip(monkeypatch):
                 tool,
                 args,
                 write="merge_request_" in tool and not tool.startswith("gitlab_get"),
+                approved=tool in destructive_reads,
             )
             assert not result.is_error, (tool, result)
         before = len(fake.writes())

@@ -7,6 +7,11 @@ from gitlab_api.api_client import Api
 from gitlab_api.auth import get_client
 from gitlab_api.scm_events import GitlabEventNormalizer
 
+# Importing the effect module runs the one declaration mechanism (R010):
+# every write-verb api method is declared destructive at import time, so
+# every generated tool carries its declaration when it registers.
+from gitlab_api.tool_effects import register_effect_alignment
+
 #: Operations the SDK refuses to serve unless they declare the owner-approval
 #: flag (SCION-SCM-R003.3): the merge-request state changes and the person
 #: lifecycle writes that grant, revoke or switch access.
@@ -40,5 +45,9 @@ connector = Connector(
     tools="gitlab_api.mcp_server",
     extra_registrations=(
         register_scm_normalizer(GitlabEventNormalizer(), scheme="shared_token"),
+        # R010: the post-registration alignment serves every tool the
+        # annotation and output schema its declaration names, failing closed
+        # on a tool no declaration names.
+        register_effect_alignment,
     ),
 )
