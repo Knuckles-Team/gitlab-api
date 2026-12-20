@@ -36,3 +36,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T030 [US1] CONN-GITLAB-API-R009.1.2 Page every e-mail `search` to the end with `per_page=100` and the upstream pagination headers.
 - [x] T031 [US1] CONN-GITLAB-API-R009.1.3 Refuse `USER_LOOKUP_TOO_BROAD` when a lookup outgrows the hard cap, never truncating.
 - [x] T032 [US1] CONN-GITLAB-API-R009.1.4 Page the identity-link lookup like every other lookup, no page-size shortcut.
+- [ ] T033 [US1] CONN-GITLAB-API-R010.1 Declare every write destructive through the one import-time mechanism.
+- [ ] T034 [US1] CONN-GITLAB-API-R010.2 Enumerate the served surface and align every served annotation to its declaration.
+- [ ] T035 [US1] CONN-GITLAB-API-R010.3 Serve the two instance configuration reads as closed named models.
+- [ ] T036 [US1] CONN-GITLAB-API-R010.4 Declare the hand-written tools' effects and serve their annotations.
