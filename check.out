@@ -1,0 +1,6 @@
+CONN-GITLAB-API-R009: VERIFIED ['tests/test_find_user_lookup.py:146', 'tests/test_find_user_lookup.py:147', 'tests/test_find_user_lookup.py:195', 'tests/test_find_user_lookup.py:196', 'tests/test_find_user_lookup.py:229']
+CONN-GITLAB-API-R009.1: VERIFIED ['tests/test_find_user_lookup.py:146', 'tests/test_find_user_lookup.py:147', 'tests/test_find_user_lookup.py:195', 'tests/test_find_user_lookup.py:196', 'tests/test_find_user_lookup.py:229']
+CONN-GITLAB-API-R009.2: VERIFIED ['tests/test_person_lifecycle.py:177', 'tests/test_person_lifecycle.py:178']
+CONN-GITLAB-API-R009.3: VERIFIED ['tests/test_person_lifecycle.py:333', 'tests/test_person_lifecycle.py:334']
+CONN-GITLAB-API-R009.4: VERIFIED ['tests/test_person_lifecycle.py:412', 'tests/test_person_lifecycle.py:413']
+ALL VERIFIED

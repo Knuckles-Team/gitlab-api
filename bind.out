@@ -1,0 +1,12 @@
+ok   CONN-GITLAB-API-R009.1.1 test_username_lookup_sends_the_exact_param_and_finds_the_last_hit
+ok   CONN-GITLAB-API-R009.1.2 test_email_lookup_pages_to_the_end_and_finds_the_last_page
+ok   CONN-GITLAB-API-R009.1.3 test_too_broad_lookup_refuses_instead_of_truncating
+ok   CONN-GITLAB-API-R009.1.4 test_identity_lookup_pages_past_the_first_two_results
+ok   CONN-GITLAB-API-R009.1 test_find_user_matches_exactly_and_refuses_ambiguity
+ok   CONN-GITLAB-API-R009.2 test_ensure_federated_user_creates_linked_without_password_and_repeats
+ok   CONN-GITLAB-API-R009.3 test_set_user_state_is_idempotent_and_never_blocks_an_administrator
+ok   CONN-GITLAB-API-R009.4 test_set_member_is_idempotent_and_refuses_management_levels
+ok   CONN-GITLAB-API-R009 test_the_served_person_lifecycle_surface_is_the_effect_table
+ok   CONN-GITLAB-API-R009 test_every_served_person_lifecycle_tool_carries_its_declared_effect
+ok   CONN-GITLAB-API-R009 test_the_four_lifecycle_tools_are_served_and_repeat_safely
+bindings: 11 checked, 0 failed

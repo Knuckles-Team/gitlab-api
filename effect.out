@@ -1,0 +1,4 @@
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/.venv/lib/python3.14/site-packages/scion_sdk/mcp/content.py:140: FastMCPDeprecationWarning: `SkillsDirectoryProvider` is deprecated and will be removed in FastMCP 4.3. Replace it with `from fastmcp.skills.provider import SkillsDirectoryProvider` and `SkillsDirectoryProvider(['/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/gitlab_api/skills'])`. The replacement serves skills through the MCP skills extension as well as `skill://` resources, and it stops the server at startup if a folder is not a valid Agent Skill (https://agentskills.io/specification). Every skill folder found already passes.
+  mcp.add_provider(SkillsDirectoryProvider(skills_root))
+effect-check: 4 touched tool(s) of 220 served; 0 violation(s)
+READS classed (eyeball these): gitlab_find_user

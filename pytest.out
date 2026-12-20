@@ -1,0 +1,50 @@
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 48%]
+........................................................................ [ 64%]
+........................................................................ [ 80%]
+........................................................................ [ 96%]
+..............                                                           [100%]
+=============================== warnings summary ===============================
+gitlab_api/gitlab_response_models.py:3371
+gitlab_api/gitlab_response_models.py:3371
+  /var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/gitlab_api/gitlab_response_models.py:3371: PytestCollectionWarning: cannot collect test class 'TestReport' because it has a __init__ constructor (from: tests/test_gitlab_models.py)
+    class TestReport(SecretSafeModel):
+
+tests/test_default_content_surfaces.py: 1 warning
+tests/test_bug_002_005.py: 1 warning
+tests/test_find_user_lookup.py: 4 warnings
+tests/test_merge_request_served.py: 1 warning
+tests/test_mock_coverage.py: 2 warnings
+tests/test_person_lifecycle.py: 4 warnings
+tests/test_tool_modes.py: 1 warning
+: 5 warnings
+tests/test_person_lifecycle_effects.py: 1 warning
+tests/test_person_lifecycle_served.py: 1 warning
+  /var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/.venv/lib/python3.14/site-packages/scion_sdk/mcp/content.py:140: FastMCPDeprecationWarning: `SkillsDirectoryProvider` is deprecated and will be removed in FastMCP 4.3. Replace it with `from fastmcp.skills.provider import SkillsDirectoryProvider` and `SkillsDirectoryProvider(['/var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/gitlab_api/skills'])`. The replacement serves skills through the MCP skills extension as well as `skill://` resources, and it stops the server at startup if a folder is not a valid Agent Skill (https://agentskills.io/specification). Every skill folder found already passes.
+    mcp.add_provider(SkillsDirectoryProvider(skills_root))
+
+tests/test_find_user_lookup.py: 4 warnings
+tests/test_merge_request_served.py: 1 warning
+tests/test_person_lifecycle.py: 4 warnings
+tests/test_person_lifecycle_served.py: 1 warning
+  /var/tmp/r14-disk/oc/rca4/precheck/oc-uc-gitlab/gitlab-api/.venv/lib/python3.14/site-packages/fastmcp/server/context.py:1412: MCPDeprecationWarning: The logging capability is deprecated as of 2026-07-28 (SEP-2577).
+    await session.send_log_message(  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+446 passed, 33 warnings in 76.49s (0:01:16)

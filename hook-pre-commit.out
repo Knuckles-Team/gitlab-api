@@ -1,0 +1,12 @@
+[WARNING] The 'rev' field of repo 'https://github.com/Knuckles-Team/pipelines' appears to be a mutable reference (moving tag / branch).  Mutable references are never updated after first install and are not supported.  See https://pre-commit.com/#using-the-latest-version-for-a-repository for more details.  Hint: `pre-commit autoupdate` often fixes this.
+trim trailing whitespace........................................................................................................................Passed
+fix end of files................................................................................................................................Passed
+check for merge conflicts.......................................................................................................................Passed
+check yaml..................................................................................................................(no files to check)Skipped
+check toml..................................................................................................................(no files to check)Skipped
+check json..................................................................................................................(no files to check)Skipped
+detect private key..............................................................................................................................Passed
+ruff check......................................................................................................................................Passed
+ruff format.....................................................................................................................................Passed
+Connector standard - no committed central files, shared codespell, security checks, API parity, skills, connector surface.......................Passed
+Secrets and identity - credentials, host/identity data, commit identities.......................................................................Passed
