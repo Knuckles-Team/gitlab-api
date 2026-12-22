@@ -90,7 +90,7 @@ def test_paginated_fetching_and_fallbacks():
     resp_dict._content = b'{"error": "not a list"}'
     with patch("requests.Session.get", return_value=resp_dict):
         model = ProjectModel(owned=True)
-        _, rows = client._fetch_page("/projects", model, {}, 1)
+        _, rows = client._fetch_page("/projects", model, {}, 1, {})
         assert rows == []
 
     # 2. Multi-page pagination loop

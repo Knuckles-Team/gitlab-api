@@ -35,10 +35,17 @@ def segment(value: Any) -> str:
     A value that is already encoded stays as it is. An empty value, ``.`` and
     ``..`` would address another object, up to the whole project, and are refused.
     """
+    if value is None:
+        raise MissingParameterError("The name or id of an object is missing")
     plain = unquote(str(value))
     if plain in {"", ".", ".."}:
         raise ParameterError(f"{plain!r} does not name an object")
     return quote(plain, safe="")
+
+
+def given(**fields: Any) -> dict[str, Any]:
+    """The fields the caller gave."""
+    return {name: value for name, value in fields.items() if value is not None}
 
 
 def segments(path: str) -> str:
@@ -183,12 +190,12 @@ class GitLabApiBase:
         return params | {"page": page, "per_page": size}
 
     def _fetch_page(
-        self, endpoint: str, model: Any, header: dict, page: int
+        self, endpoint: str, model: Any, header: dict, page: int, filters: dict
     ) -> tuple[requests.Response, list[dict]]:
         """One page of a list. A refused request raises; it is not an empty list."""
         response = self._session.get(
             url=f"{self.url}{endpoint}",
-            params=self._page_params(model, page),
+            params=self._page_params(model, page) | filters,
             headers=header,
         )
         response.raise_for_status()
@@ -196,19 +203,24 @@ class GitLabApiBase:
         return response, rows if isinstance(rows, list) else []
 
     def _follow_pages(
-        self, endpoint: str, model: Any, response: requests.Response, count: int
-    ) -> list[dict]:
+        self,
+        endpoint: str,
+        model: Any,
+        response: requests.Response,
+        rows: list[dict],
+        count: int,
+        filters: dict,
+    ) -> tuple[requests.Response, list[dict]]:
         """The further pages of a list so long that GitLab states no total."""
-        rows: list[dict] = []
         for _ in range(count - 1):
             following = response.headers.get("X-Next-Page")
             if not following:
                 break
             response, more = self._fetch_page(
-                endpoint, model, self.headers, int(following)
+                endpoint, model, self.headers, int(following), filters
             )
-            rows += more
-        return rows
+            rows = rows + more
+        return response, rows
 
     # Row: CONN-GITLAB-API-R013
     def _fetch_all_pages(
@@ -217,31 +229,37 @@ class GitLabApiBase:
         model: Any,
         id_field: str | None = None,
         id_value: Any | None = None,
+        filters: dict[str, Any] | None = None,
     ) -> tuple[requests.Response, list[dict]]:
         """The rows from ``model.page`` on, in order, at most ``max_pages`` pages.
 
         Without ``max_pages`` it reads up to :data:`DEFAULT_MAX_PAGES` pages. A
-        page that fails raises, so a list is never silently incomplete.
+        page that fails raises, so a list is never silently incomplete. The
+        response is that of the last page read: its headers name the next one.
         """
         if id_field and getattr(model, id_field) is None:
             raise MissingParameterError
         headers = self.headers_parallel or [self.headers]
-        endpoint = endpoint.replace("{id}", segment(id_value))
+        if "{id}" in endpoint:
+            endpoint = endpoint.replace("{id}", segment(id_value))
         first = getattr(model, "page", None) or 1
-        response, rows = self._fetch_page(endpoint, model, headers[0], first)
+        filters = given(**(filters or {}))
+        response, rows = self._fetch_page(endpoint, model, headers[0], first, filters)
         count = getattr(model, "max_pages", None) or DEFAULT_MAX_PAGES
         if "X-Total-Pages" not in response.headers:
-            return response, rows + self._follow_pages(endpoint, model, response, count)
+            return self._follow_pages(endpoint, model, response, rows, count, filters)
         total = int(response.headers["X-Total-Pages"] or 1)
         rest = range(first + 1, min(total, first + count - 1) + 1)
         if rest:
             with ThreadPoolExecutor(max_workers=len(headers)) as executor:
-                pages = executor.map(
-                    lambda page: self._fetch_page(
-                        endpoint, model, headers[page % len(headers)], page
-                    ),
-                    rest,
+                pages = list(
+                    executor.map(
+                        lambda page: self._fetch_page(
+                            endpoint, model, headers[page % len(headers)], page, filters
+                        ),
+                        rest,
+                    )
                 )
-                for _, more in pages:
-                    rows = rows + more
+            response = pages[-1][0]
+            rows = rows + [row for _, more in pages for row in more]
         return response, rows

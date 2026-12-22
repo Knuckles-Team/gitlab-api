@@ -36,18 +36,11 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
         title: str | None = None,
         description: str | None = None,
         labels: list[str] | str | None = None,
-        state: str | None = None,
-        state_event: str | None = None,
-        issue_iid: int | str | None = None,
         assignee_ids: list[int] | None = None,
         milestone_id: int | str | None = None,
-        max_pages: int | None = None,
-        per_page: int | None = None,
-        page: int | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -57,18 +50,11 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
                 "title": title,
                 "description": description,
                 "labels": labels,
-                "state": state,
-                "state_event": state_event,
-                "issue_iid": issue_iid,
                 "assignee_ids": assignee_ids,
                 "milestone_id": milestone_id,
-                "max_pages": max_pages,
-                "per_page": per_page,
-                "page": page,
                 "data": data,
             }.items()
             if v is not None
@@ -94,40 +80,26 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
         labels: list[str] | str | None = None,
         state: str | None = None,
-        state_event: str | None = None,
-        issue_iid: int | str | None = None,
-        assignee_ids: list[int] | None = None,
         milestone_id: int | str | None = None,
         max_pages: int | None = None,
         per_page: int | None = None,
         page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
-        Get list of issues. Can filter by project_id.
+        Get the issues of a project, or without project_id those the caller may see.
         """
         kwargs = {
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "title": title,
-                "description": description,
                 "labels": labels,
                 "state": state,
-                "state_event": state_event,
-                "issue_iid": issue_iid,
-                "assignee_ids": assignee_ids,
                 "milestone_id": milestone_id,
                 "max_pages": max_pages,
                 "per_page": per_page,
                 "page": page,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -143,6 +115,7 @@ class GitLabApiIssues(GitLabApiBase):
                 model=issue,
                 id_field=None,
                 id_value=None,
+                filters={"milestone_id": issue.milestone_id},
             )
             parsed_data = [Issue(**item) for item in data]
             return Response(response=response, data=parsed_data)
@@ -152,20 +125,12 @@ class GitLabApiIssues(GitLabApiBase):
     def get_group_issues(
         self,
         *,
-        project_id: int | str | None = None,
         group_id: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
         labels: list[str] | str | None = None,
         state: str | None = None,
-        state_event: str | None = None,
-        issue_iid: int | str | None = None,
-        assignee_ids: list[int] | None = None,
-        milestone_id: int | str | None = None,
         max_pages: int | None = None,
         per_page: int | None = None,
         page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get the list of issues for a group (and, by default, its subgroups).
@@ -184,20 +149,12 @@ class GitLabApiIssues(GitLabApiBase):
         kwargs = {
             k: v
             for k, v in {
-                "project_id": project_id,
                 "group_id": group_id,
-                "title": title,
-                "description": description,
                 "labels": labels,
                 "state": state,
-                "state_event": state_event,
-                "issue_iid": issue_iid,
-                "assignee_ids": assignee_ids,
-                "milestone_id": milestone_id,
                 "max_pages": max_pages,
                 "per_page": per_page,
                 "page": page,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -220,19 +177,7 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        labels: list[str] | str | None = None,
-        state: str | None = None,
-        state_event: str | None = None,
         issue_iid: int | str | None = None,
-        assignee_ids: list[int] | None = None,
-        milestone_id: int | str | None = None,
-        max_pages: int | None = None,
-        per_page: int | None = None,
-        page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a single issue.
@@ -241,19 +186,7 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "title": title,
-                "description": description,
-                "labels": labels,
-                "state": state,
-                "state_event": state_event,
                 "issue_iid": issue_iid,
-                "assignee_ids": assignee_ids,
-                "milestone_id": milestone_id,
-                "max_pages": max_pages,
-                "per_page": per_page,
-                "page": page,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -277,18 +210,13 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
         title: str | None = None,
         description: str | None = None,
         labels: list[str] | str | None = None,
-        state: str | None = None,
         state_event: str | None = None,
         issue_iid: int | str | None = None,
         assignee_ids: list[int] | None = None,
         milestone_id: int | str | None = None,
-        max_pages: int | None = None,
-        per_page: int | None = None,
-        page: int | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -298,18 +226,13 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
                 "title": title,
                 "description": description,
                 "labels": labels,
-                "state": state,
                 "state_event": state_event,
                 "issue_iid": issue_iid,
                 "assignee_ids": assignee_ids,
                 "milestone_id": milestone_id,
-                "max_pages": max_pages,
-                "per_page": per_page,
-                "page": page,
                 "data": data,
             }.items()
             if v is not None
@@ -335,19 +258,7 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        labels: list[str] | str | None = None,
-        state: str | None = None,
-        state_event: str | None = None,
         issue_iid: int | str | None = None,
-        assignee_ids: list[int] | None = None,
-        milestone_id: int | str | None = None,
-        max_pages: int | None = None,
-        per_page: int | None = None,
-        page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete an issue.
@@ -356,19 +267,7 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "title": title,
-                "description": description,
-                "labels": labels,
-                "state": state,
-                "state_event": state_event,
                 "issue_iid": issue_iid,
-                "assignee_ids": assignee_ids,
-                "milestone_id": milestone_id,
-                "max_pages": max_pages,
-                "per_page": per_page,
-                "page": page,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -393,7 +292,6 @@ class GitLabApiIssues(GitLabApiBase):
         project_id: int | str | None = None,
         name: str | None = None,
         color: str | None = None,
-        new_name: str | None = None,
         description: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
@@ -406,7 +304,6 @@ class GitLabApiIssues(GitLabApiBase):
                 "project_id": project_id,
                 "name": name,
                 "color": color,
-                "new_name": new_name,
                 "description": description,
                 "data": data,
             }.items()
@@ -433,11 +330,9 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        name: str | None = None,
-        color: str | None = None,
-        new_name: str | None = None,
-        description: str | None = None,
-        data: dict[str, Any] | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+        max_pages: int | None = None,
     ) -> Response:
         """
         Get all labels for a project.
@@ -446,11 +341,9 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "name": name,
-                "color": color,
-                "new_name": new_name,
-                "description": description,
-                "data": data,
+                "page": page,
+                "per_page": per_page,
+                "max_pages": max_pages,
             }.items()
             if v is not None
         }
@@ -474,10 +367,6 @@ class GitLabApiIssues(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         name: str | None = None,
-        color: str | None = None,
-        new_name: str | None = None,
-        description: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a specific label by name.
@@ -487,10 +376,6 @@ class GitLabApiIssues(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "name": name,
-                "color": color,
-                "new_name": new_name,
-                "description": description,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -552,10 +437,6 @@ class GitLabApiIssues(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         name: str | None = None,
-        color: str | None = None,
-        new_name: str | None = None,
-        description: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete a label.
@@ -565,10 +446,6 @@ class GitLabApiIssues(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "name": name,
-                "color": color,
-                "new_name": new_name,
-                "description": description,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -589,10 +466,8 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        milestone_id: int | str | None = None,
         title: str | None = None,
         description: str | None = None,
-        state_event: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -602,10 +477,8 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "milestone_id": milestone_id,
                 "title": title,
                 "description": description,
-                "state_event": state_event,
                 "data": data,
             }.items()
             if v is not None
@@ -631,11 +504,10 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        milestone_id: int | str | None = None,
         title: str | None = None,
-        description: str | None = None,
-        state_event: str | None = None,
-        data: dict[str, Any] | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+        max_pages: int | None = None,
     ) -> Response:
         """
         Get all milestones for a project.
@@ -644,11 +516,10 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "milestone_id": milestone_id,
                 "title": title,
-                "description": description,
-                "state_event": state_event,
-                "data": data,
+                "page": page,
+                "per_page": per_page,
+                "max_pages": max_pages,
             }.items()
             if v is not None
         }
@@ -661,6 +532,7 @@ class GitLabApiIssues(GitLabApiBase):
                 model=milestone,
                 id_field=None,
                 id_value=None,
+                filters={"title": milestone.title},
             )
             parsed_data = [Milestone(**item) for item in data]
             return Response(response=response, data=parsed_data)
@@ -672,10 +544,6 @@ class GitLabApiIssues(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         milestone_id: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        state_event: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a specific project milestone.
@@ -685,10 +553,6 @@ class GitLabApiIssues(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "milestone_id": milestone_id,
-                "title": title,
-                "description": description,
-                "state_event": state_event,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -753,10 +617,6 @@ class GitLabApiIssues(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         milestone_id: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        state_event: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete a project milestone.
@@ -766,10 +626,6 @@ class GitLabApiIssues(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "milestone_id": milestone_id,
-                "title": title,
-                "description": description,
-                "state_event": state_event,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -792,10 +648,8 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         group_id: int | str | None = None,
-        epic_iid: int | str | None = None,
         title: str | None = None,
         description: str | None = None,
-        state_event: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -805,10 +659,8 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "group_id": group_id,
-                "epic_iid": epic_iid,
                 "title": title,
                 "description": description,
-                "state_event": state_event,
                 "data": data,
             }.items()
             if v is not None
@@ -832,11 +684,9 @@ class GitLabApiIssues(GitLabApiBase):
         self,
         *,
         group_id: int | str | None = None,
-        epic_iid: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        state_event: str | None = None,
-        data: dict[str, Any] | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+        max_pages: int | None = None,
     ) -> Response:
         """
         Get all epics for a group.
@@ -845,11 +695,9 @@ class GitLabApiIssues(GitLabApiBase):
             k: v
             for k, v in {
                 "group_id": group_id,
-                "epic_iid": epic_iid,
-                "title": title,
-                "description": description,
-                "state_event": state_event,
-                "data": data,
+                "page": page,
+                "per_page": per_page,
+                "max_pages": max_pages,
             }.items()
             if v is not None
         }
@@ -873,10 +721,6 @@ class GitLabApiIssues(GitLabApiBase):
         *,
         group_id: int | str | None = None,
         epic_iid: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        state_event: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a specific group epic.
@@ -886,10 +730,6 @@ class GitLabApiIssues(GitLabApiBase):
             for k, v in {
                 "group_id": group_id,
                 "epic_iid": epic_iid,
-                "title": title,
-                "description": description,
-                "state_event": state_event,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -954,10 +794,6 @@ class GitLabApiIssues(GitLabApiBase):
         *,
         group_id: int | str | None = None,
         epic_iid: int | str | None = None,
-        title: str | None = None,
-        description: str | None = None,
-        state_event: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete a group epic.
@@ -967,10 +803,6 @@ class GitLabApiIssues(GitLabApiBase):
             for k, v in {
                 "group_id": group_id,
                 "epic_iid": epic_iid,
-                "title": title,
-                "description": description,
-                "state_event": state_event,
-                "data": data,
             }.items()
             if v is not None
         }

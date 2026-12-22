@@ -25,8 +25,8 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 
 1. Resolve the project with `gitlab_get_project`(project_id) or the group id for a group sweep. Verify the id or path returns a project or group.
 2. List issues with `gitlab_get_issues`(project_id, state) or `gitlab_get_group_issues`(group_id, state). Verify the result is non-empty or an explicit empty list is reported.
-3. Read one issue with `gitlab_get_issue`(project_id, group_id, title). Verify its title and state match the request before changing it.
-4. Create or change with `gitlab_create_issue` or `gitlab_update_issue`(project_id, title, description, labels, state). Verify the response echoes the new values.
+3. Read one issue with `gitlab_get_issue`(project_id, issue_iid). Verify its title and state match the request before changing it.
+4. Create or change with `gitlab_create_issue` or `gitlab_update_issue`(project_id, issue_iid, title, description, labels, state_event). Verify the response echoes the new values.
 5. Delete only on explicit request with `gitlab_delete_issue`(project_id, confirm). Verify `confirm=true` was approved and `gitlab_get_issues` no longer lists it.
 
 ## Failure recovery
@@ -43,29 +43,29 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 
 Read, open, change and comment on issues, epics, labels and milestones. Contract steps, in order:
 
-1. `gitlab_create_epic`(; optional group_id, epic_iid, title, description, state_event, data)
-2. `gitlab_create_issue`(; optional project_id, group_id, title, description, labels, state)
-3. `gitlab_create_label`(; optional project_id, name, color, new_name, description, data)
-4. `gitlab_create_milestone`(; optional project_id, milestone_id, title, description, state_event, data)
-5. `gitlab_create_note`(; optional project_id, issue_iid, note_id, body, data)
-6. `gitlab_delete_epic`(; optional group_id, epic_iid, title, description, state_event, data) (destructive: pass confirm=true only after the person agrees)
-7. `gitlab_delete_issue`(; optional project_id, group_id, title, description, labels, state) (destructive: pass confirm=true only after the person agrees)
+1. `gitlab_create_epic`(; optional group_id, title, description, data)
+2. `gitlab_create_issue`(; optional project_id, title, description, labels, assignee_ids, milestone_id, data)
+3. `gitlab_create_label`(; optional project_id, name, color, description, data)
+4. `gitlab_create_milestone`(; optional project_id, title, description, data)
+5. `gitlab_create_note`(; optional project_id, issue_iid, body, data)
+6. `gitlab_delete_epic`(; optional group_id, epic_iid) (destructive: pass confirm=true only after the person agrees)
+7. `gitlab_delete_issue`(; optional project_id, issue_iid) (destructive: pass confirm=true only after the person agrees)
 8. `gitlab_delete_label`(; optional project_id, name) (destructive: pass confirm=true only after the person agrees)
-9. `gitlab_delete_milestone`(; optional project_id, milestone_id, title, description, state_event, data) (destructive: pass confirm=true only after the person agrees)
-10. `gitlab_delete_note`(; optional project_id, issue_iid, note_id, body, data, confirm) (destructive: pass confirm=true only after the person agrees)
-11. `gitlab_get_epic`(; optional group_id, epic_iid, title, description, state_event, data)
-12. `gitlab_get_epics`(; optional group_id, epic_iid, title, description, state_event, data)
-13. `gitlab_get_group_issues`(; optional project_id, group_id, title, description, labels, state)
-14. `gitlab_get_issue`(; optional project_id, group_id, title, description, labels, state)
-15. `gitlab_get_issues`(; optional project_id, group_id, title, description, labels, state)
+9. `gitlab_delete_milestone`(; optional project_id, milestone_id) (destructive: pass confirm=true only after the person agrees)
+10. `gitlab_delete_note`(; optional project_id, issue_iid, note_id) (destructive: pass confirm=true only after the person agrees)
+11. `gitlab_get_epic`(; optional group_id, epic_iid)
+12. `gitlab_get_epics`(; optional group_id, page, per_page, max_pages)
+13. `gitlab_get_group_issues`(; optional group_id, labels, state, max_pages, per_page, page)
+14. `gitlab_get_issue`(; optional project_id, issue_iid)
+15. `gitlab_get_issues`(; optional project_id, labels, state, milestone_id, max_pages, per_page, page)
 16. `gitlab_get_label`(; optional project_id, name)
-17. `gitlab_get_labels`(; optional project_id, name, color, new_name, description, data)
-18. `gitlab_get_milestone`(; optional project_id, milestone_id, title, description, state_event, data)
-19. `gitlab_get_milestones`(; optional project_id, milestone_id, title, description, state_event, data)
-20. `gitlab_get_note`(; optional project_id, issue_iid, note_id, body, data)
-21. `gitlab_get_notes`(; optional project_id, issue_iid, note_id, body, data)
+17. `gitlab_get_labels`(; optional project_id, page, per_page, max_pages)
+18. `gitlab_get_milestone`(; optional project_id, milestone_id)
+19. `gitlab_get_milestones`(; optional project_id, title, page, per_page, max_pages)
+20. `gitlab_get_note`(; optional project_id, issue_iid, note_id)
+21. `gitlab_get_notes`(; optional project_id, issue_iid, page, per_page, max_pages)
 22. `gitlab_update_epic`(; optional group_id, epic_iid, title, description, state_event, data)
-23. `gitlab_update_issue`(; optional project_id, group_id, title, description, labels, state)
-24. `gitlab_update_label`(; optional project_id, name, new_name, color, description)
+23. `gitlab_update_issue`(; optional project_id, title, description, labels, state_event, issue_iid, assignee_ids, milestone_id, data)
+24. `gitlab_update_label`(; optional project_id, name, color, new_name, description, data)
 25. `gitlab_update_milestone`(; optional project_id, milestone_id, title, description, state_event, data)
 26. `gitlab_update_note`(; optional project_id, issue_iid, note_id, body, data)

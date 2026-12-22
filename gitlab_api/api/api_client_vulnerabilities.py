@@ -1,7 +1,7 @@
 #!/usr/bin/python
 
 import logging
-from typing import Any, TypeVar
+from typing import TypeVar
 
 import requests
 from pydantic import ValidationError
@@ -33,13 +33,10 @@ class GitLabApiVulnerabilities(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        vulnerability_id: int | str | None = None,
         package_manager: str | None = None,
         max_pages: int | None = None,
         per_page: int | None = None,
         page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a project's Dependency List (all detected dependencies).
@@ -62,13 +59,10 @@ class GitLabApiVulnerabilities(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "vulnerability_id": vulnerability_id,
                 "package_manager": package_manager,
                 "max_pages": max_pages,
                 "per_page": per_page,
                 "page": page,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -94,13 +88,9 @@ class GitLabApiVulnerabilities(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        vulnerability_id: int | str | None = None,
-        package_manager: str | None = None,
         max_pages: int | None = None,
         per_page: int | None = None,
         page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a project's security vulnerabilities (Ultimate).
@@ -122,13 +112,9 @@ class GitLabApiVulnerabilities(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "vulnerability_id": vulnerability_id,
-                "package_manager": package_manager,
                 "max_pages": max_pages,
                 "per_page": per_page,
                 "page": page,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -150,77 +136,10 @@ class GitLabApiVulnerabilities(GitLabApiBase):
                 f"Failed to get project vulnerabilities: {type(e).__name__}"
             ) from e
 
-    def get_group_vulnerabilities(
-        self,
-        *,
-        project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        vulnerability_id: int | str | None = None,
-        package_manager: str | None = None,
-        max_pages: int | None = None,
-        per_page: int | None = None,
-        page: int | None = None,
-        data: dict[str, Any] | None = None,
-    ) -> Response:
-        """
-        Get a group's security vulnerability findings (Ultimate).
-
-        GET /groups/{group_id}/vulnerability_findings
-
-        Args:
-            **kwargs: group_id (required); optional pagination.
-
-        Returns:
-            Response: wrapper containing the original response and the parsed
-                vulnerability findings (list of dicts).
-
-        Raises:
-            MissingParameterError: If group_id is missing.
-            ParameterError: If invalid parameters are provided.
-        """
-        kwargs = {
-            k: v
-            for k, v in {
-                "project_id": project_id,
-                "group_id": group_id,
-                "vulnerability_id": vulnerability_id,
-                "package_manager": package_manager,
-                "max_pages": max_pages,
-                "per_page": per_page,
-                "page": page,
-                "data": data,
-            }.items()
-            if v is not None
-        }
-        vulnerability = VulnerabilityModel(**kwargs)
-        if vulnerability.group_id is None:
-            raise MissingParameterError("group_id is required")
-        try:
-            response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{segment(vulnerability.group_id)}/vulnerability_findings",
-                model=vulnerability,
-                id_field="group_id",
-                id_value=vulnerability.group_id,
-            )
-            return Response(response=response, data=data)
-        except ValidationError as e:
-            raise ParameterError(f"Invalid parameters: {e.errors()}") from e
-        except requests.RequestException as e:
-            raise ParameterError(
-                f"Failed to get group vulnerabilities: {type(e).__name__}"
-            ) from e
-
     def get_vulnerability(
         self,
         *,
-        project_id: int | str | None = None,
-        group_id: int | str | None = None,
         vulnerability_id: int | str | None = None,
-        package_manager: str | None = None,
-        max_pages: int | None = None,
-        per_page: int | None = None,
-        page: int | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a single vulnerability by its global ID (Ultimate).
@@ -241,14 +160,7 @@ class GitLabApiVulnerabilities(GitLabApiBase):
         kwargs = {
             k: v
             for k, v in {
-                "project_id": project_id,
-                "group_id": group_id,
                 "vulnerability_id": vulnerability_id,
-                "package_manager": package_manager,
-                "max_pages": max_pages,
-                "per_page": per_page,
-                "page": page,
-                "data": data,
             }.items()
             if v is not None
         }

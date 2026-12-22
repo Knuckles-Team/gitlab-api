@@ -43,24 +43,24 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 
 Read a merge request, its approvals, commits and discussions. Contract steps, in order:
 
-1. `gitlab_get_approval_state_merge_requests`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-2. `gitlab_get_commit`(; optional project_id, commit_hash, branch, message, state)
-3. `gitlab_get_commit_comments`(; optional project_id, commit_hash, branch, message, state)
-4. `gitlab_get_commit_diff`(; optional project_id, commit_hash, branch, message, state)
-5. `gitlab_get_commit_discussions`(; optional project_id, commit_hash, branch, message, state)
-6. `gitlab_get_commit_gpg_signature`(; optional project_id, commit_hash, branch, message, state)
-7. `gitlab_get_commit_merge_requests`(; optional project_id, commit_hash, branch, message, state)
-8. `gitlab_get_commit_references`(; optional project_id, commit_hash, branch, message, state)
-9. `gitlab_get_commit_statuses`(; optional project_id, commit_hash, branch, message, state)
-10. `gitlab_get_commits`(; optional project_id, commit_hash, branch, message, state)
-11. `gitlab_get_group_merge_requests`(; optional group_id, name, path, auto_devops_enabled, avatar, default_branch)
-12. `gitlab_get_merge_request_level_rules`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-13. `gitlab_get_merge_requests`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after)
-14. `gitlab_get_project_level_merge_request_rule`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-15. `gitlab_get_project_level_merge_request_rules`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-16. `gitlab_get_project_merge_request`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after)
-17. `gitlab_get_project_merge_requests`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after)
-18. `gitlab_merge_request_level_approvals`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
+1. `gitlab_get_approval_state_merge_requests`(; optional project_id, merge_request_iid)
+2. `gitlab_get_commit`(; optional project_id, commit_hash, stats)
+3. `gitlab_get_commit_comments`(; optional project_id, commit_hash, max_pages, page, per_page)
+4. `gitlab_get_commit_diff`(; optional project_id, commit_hash, max_pages, page, per_page)
+5. `gitlab_get_commit_discussions`(; optional project_id, commit_hash, max_pages, page, per_page)
+6. `gitlab_get_commit_gpg_signature`(; optional project_id, commit_hash)
+7. `gitlab_get_commit_merge_requests`(; optional project_id, commit_hash, state, max_pages, page, per_page)
+8. `gitlab_get_commit_references`(; optional project_id, commit_hash, max_pages, page, per_page)
+9. `gitlab_get_commit_statuses`(; optional project_id, commit_hash, ref, name, pipeline_id, all, max_pages, page, per_page)
+10. `gitlab_get_commits`(; optional project_id, path, since, until, all, with_stats, ref_name, max_pages, page, per_page)
+11. `gitlab_get_group_merge_requests`(; optional group_id, max_pages, per_page, page)
+12. `gitlab_get_merge_request_level_rules`(; optional project_id, merge_request_iid, page, per_page, max_pages)
+13. `gitlab_get_merge_requests`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after, created_before, deployed_after, deployed_before, environment, labels, milestone, my_reaction_emoji, order_by, reviewer_id, reviewer_username, scope, search, sort, source_branch, state, target_branch, updated_after, updated_before, view, with_labels_details, with_merge_status_recheck, wip, max_pages, per_page, page)
+14. `gitlab_get_project_level_merge_request_rule`(; optional project_id, approval_rule_id)
+15. `gitlab_get_project_level_merge_request_rules`(; optional project_id, page, per_page, max_pages)
+16. `gitlab_get_project_merge_request`(; optional project_id, merge_request_iid)
+17. `gitlab_get_project_merge_requests`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after, created_before, deployed_after, deployed_before, environment, labels, milestone, my_reaction_emoji, project_id, order_by, reviewer_id, reviewer_username, scope, search, sort, source_branch, state, target_branch, updated_after, updated_before, view, with_labels_details, with_merge_status_recheck, wip, max_pages, per_page, page)
+18. `gitlab_merge_request_level_approvals`(; optional project_id, merge_request_iid)
 
 ### deliver-a-merge-request
 
@@ -79,24 +79,24 @@ Read review feedback, reply to and resolve discussions, mark ready, arm or close
 
 Approve, merge or auto-merge a merge request and clean up branches. Contract steps, in order:
 
-1. `gitlab_accept_merge_request`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-2. `gitlab_approve_merge_request`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-3. `gitlab_cancel_merge_when_pipeline_succeeds`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-4. `gitlab_delete_branch`(; optional project_id, branch, ref, max_pages, page, per_page) (destructive: pass confirm=true only after the person agrees)
-5. `gitlab_delete_merged_branches`(; optional project_id, branch, ref, max_pages, page, per_page) (destructive: pass confirm=true only after the person agrees)
+1. `gitlab_accept_merge_request`(; optional project_id, merge_request_iid)
+2. `gitlab_approve_merge_request`(; optional project_id, merge_request_iid)
+3. `gitlab_cancel_merge_when_pipeline_succeeds`(; optional project_id, merge_request_iid)
+4. `gitlab_delete_branch`(; optional project_id, branch) (destructive: pass confirm=true only after the person agrees)
+5. `gitlab_delete_merged_branches`(; optional project_id) (destructive: pass confirm=true only after the person agrees)
 6. `gitlab_graphql_ops_delete_merge_request`(project_id, merge_request_iid; optional confirm) (destructive: pass confirm=true only after the person agrees)
 7. `gitlab_graphql_ops_update_merge_request`(project_id, merge_request_iid; optional title, description, target_branch)
-8. `gitlab_unapprove_merge_request`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
+8. `gitlab_unapprove_merge_request`(; optional project_id, merge_request_iid)
 
 ### manage-approval-rules
 
 Create, change and delete approval rules and code-owner approval. Contract steps, in order:
 
-1. `gitlab_create_project_level_rule`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
-2. `gitlab_delete_project_level_rule`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches) (destructive: pass confirm=true only after the person agrees)
-3. `gitlab_edit_group_level_rule`(; optional project_id, group_id, allow_author_approval, allow_committer_approval, allow_overrides_to_approver_list_per_merge_request, retain_approvals_on_push)
-4. `gitlab_edit_project_level_rule`(; optional project_id, group_id, allow_author_approval, allow_committer_approval, allow_overrides_to_approver_list_per_merge_request, retain_approvals_on_push)
-5. `gitlab_get_group_level_rule`(; optional project_id, group_id, allow_author_approval, allow_committer_approval, allow_overrides_to_approver_list_per_merge_request, retain_approvals_on_push)
-6. `gitlab_get_project_level_rule`(; optional project_id, group_id, allow_author_approval, allow_committer_approval, allow_overrides_to_approver_list_per_merge_request, retain_approvals_on_push)
-7. `gitlab_require_code_owner_approvals_single_branch`(; optional project_id, branch, ref, max_pages, page, per_page)
-8. `gitlab_update_project_level_rule`(; optional project_id, group_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches)
+1. `gitlab_create_project_level_rule`(; optional project_id, approvals_required, name, applies_to_all_protected_branches, group_ids, protected_branch_ids, report_type, rule_type, user_ids, data)
+2. `gitlab_delete_project_level_rule`(; optional project_id, approval_rule_id) (destructive: pass confirm=true only after the person agrees)
+3. `gitlab_edit_group_level_rule`(; optional group_id, allow_author_approval, allow_committer_approval, allow_overrides_to_approver_list_per_merge_request, retain_approvals_on_push, require_reauthentication_to_approve, data)
+4. `gitlab_edit_project_level_rule`(; optional project_id, allow_author_approval, allow_committer_approval, allow_overrides_to_approver_list_per_merge_request, retain_approvals_on_push, selective_code_owner_removals, require_reauthentication_to_approve, data)
+5. `gitlab_get_group_level_rule`(; optional group_id)
+6. `gitlab_get_project_level_rule`(; optional project_id)
+7. `gitlab_require_code_owner_approvals_single_branch`(; optional project_id, branch)
+8. `gitlab_update_project_level_rule`(; optional project_id, approval_rule_id, approvals_required, name, applies_to_all_protected_branches, group_ids, protected_branch_ids, user_ids, data)

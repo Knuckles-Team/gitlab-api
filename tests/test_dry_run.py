@@ -176,7 +176,7 @@ async def test_a_dry_run_in_a_free_body_is_refused_by_every_tool(monkeypatch):
                             meta={APPROVAL_META_KEY: "test"},
                         )
                 checked.add((tool.name, name))
-    assert len({tool for tool, name in checked if name == "data"}) > 100
+    assert len({tool for tool, name in checked if name == "data"}) > 40
     assert ("gitlab_api_request", "json") in checked
     assert recorder.requests == []
 

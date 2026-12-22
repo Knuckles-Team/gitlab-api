@@ -3950,6 +3950,20 @@ class Response[T](BaseModel):
     data: T | list[T] | None = Field(
         default=None, description="The Pydantic models converted from the response"
     )
+    next_page: int | None = Field(
+        default=None,
+        description="Set when the list goes on: call again with this page",
+    )
+
+    # Row: CONN-GITLAB-API-R017
+    @model_validator(mode="after")
+    def read_next_page(self) -> "Response[T]":
+        """The page GitLab names after the last one read, for a list."""
+        headers = getattr(self.response, "headers", None) or {}
+        following = headers.get("X-Next-Page") if isinstance(self.data, list) else None
+        if following:
+            self.next_page = int(following)
+        return self
 
     @property
     def status_code(self) -> int | None:

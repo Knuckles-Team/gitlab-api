@@ -22,7 +22,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_api_request",
-                params=("method", "endpoint"),
+                params=(),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -38,97 +38,114 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_group",
-                params=("group_id", "name", "path"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_descendant_groups",
-                params=("group_id", "name", "path"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_members",
-                params=("group_id", "project_id", "per_page"),
+                params=(
+                    "group_id",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_projects",
-                params=("group_id", "name", "path"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_subgroups",
-                params=("group_id", "name", "path"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_groups",
-                params=("group_id", "name", "path"),
+                params=(
+                    "visibility",
+                    "max_pages",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_namespace",
-                params=("namespace_id", "search", "owned_only"),
+                params=("namespace_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_namespaces",
-                params=("namespace_id", "search", "owned_only"),
+                params=(
+                    "search",
+                    "owned_only",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_nested_projects_by_group",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_contributors",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_dependencies",
-                params=("project_id", "group_id", "vulnerability_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_groups",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_members",
-                params=("group_id", "project_id", "per_page"),
+                params=(
+                    "project_id",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_statistics",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_projects",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=(
+                    "max_pages",
+                    "page",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -152,7 +169,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_archive_project",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -162,13 +179,16 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_project",
-                params=("name", "path", "namespace_id"),
+                params=(),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_shared_project_link",
-                params=("project_id", "group_id", "max_pages"),
+                params=(
+                    "project_id",
+                    "group_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -179,25 +199,35 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_edit_group",
-                params=("group_id", "name", "path"),
+                params=(
+                    "group_id",
+                    "name",
+                    "path",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_edit_project",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=(
+                    "project_id",
+                    "allow_merge_on_skipped_pipeline",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_share_project",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=(
+                    "project_id",
+                    "group_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_unarchive_project",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -209,7 +239,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_delete_project",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -229,7 +259,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_epic",
-                params=("group_id", "epic_iid", "title"),
+                params=(
+                    "group_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -239,31 +272,47 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_issue",
-                params=("project_id", "group_id", "title"),
+                params=(
+                    "project_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_create_label",
-                params=("project_id", "name", "color"),
+                params=(
+                    "project_id",
+                    "name",
+                    "color",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_create_milestone",
-                params=("project_id", "milestone_id", "title"),
+                params=(
+                    "project_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_create_note",
-                params=("project_id", "issue_iid", "note_id"),
+                params=(
+                    "project_id",
+                    "issue_iid",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_epic",
-                params=("group_id", "epic_iid", "title"),
+                params=(
+                    "group_id",
+                    "epic_iid",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -274,7 +323,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_issue",
-                params=("project_id", "group_id", "title"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -285,7 +334,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_label",
-                params=("project_id", "name"),
+                params=(
+                    "project_id",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -296,7 +348,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_milestone",
-                params=("project_id", "milestone_id", "title"),
+                params=(
+                    "project_id",
+                    "milestone_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -307,7 +362,11 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_note",
-                params=("project_id", "issue_iid", "note_id"),
+                params=(
+                    "project_id",
+                    "issue_iid",
+                    "note_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -318,97 +377,141 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_epic",
-                params=("group_id", "epic_iid", "title"),
+                params=(
+                    "group_id",
+                    "epic_iid",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_epics",
-                params=("group_id", "epic_iid", "title"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_issues",
-                params=("project_id", "group_id", "title"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_issue",
-                params=("project_id", "group_id", "title"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_issues",
-                params=("project_id", "group_id", "title"),
+                params=(
+                    "project_id",
+                    "labels",
+                    "state",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_label",
-                params=("project_id", "name"),
+                params=(
+                    "project_id",
+                    "name",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_labels",
-                params=("project_id", "name", "color"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_milestone",
-                params=("project_id", "milestone_id", "title"),
+                params=(
+                    "project_id",
+                    "milestone_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_milestones",
-                params=("project_id", "milestone_id", "title"),
+                params=(
+                    "project_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_note",
-                params=("project_id", "issue_iid", "note_id"),
+                params=(
+                    "project_id",
+                    "issue_iid",
+                    "note_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_notes",
-                params=("project_id", "issue_iid", "note_id"),
+                params=(
+                    "project_id",
+                    "issue_iid",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_epic",
-                params=("group_id", "epic_iid", "title"),
+                params=(
+                    "group_id",
+                    "epic_iid",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_issue",
-                params=("project_id", "group_id", "title"),
+                params=(
+                    "project_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_label",
-                params=("project_id", "name", "new_name", "color", "description"),
+                params=(
+                    "project_id",
+                    "name",
+                    "new_name",
+                    "color",
+                    "description",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_milestone",
-                params=("project_id", "milestone_id", "title"),
+                params=(
+                    "project_id",
+                    "milestone_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_note",
-                params=("project_id", "issue_iid", "note_id"),
+                params=(
+                    "project_id",
+                    "issue_iid",
+                    "note_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -420,7 +523,11 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_cherry_pick_commit",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -430,37 +537,51 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                    "ref",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_create_commit",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_create_merge_request",
-                params=("approved_by_ids", "approver_ids", "assignee_id"),
+                params=("assignee_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_branches",
-                params=("project_id", "branch", "ref"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_revert_commit",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -472,7 +593,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_get_approval_state_merge_requests",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -482,103 +603,141 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_commit",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_comments",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_diff",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_discussions",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_gpg_signature",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_merge_requests",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_references",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commit_statuses",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_commits",
-                params=("project_id", "commit_hash", "branch"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_merge_requests",
-                params=("group_id", "name", "path"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_merge_request_level_rules",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_merge_requests",
-                params=("approved_by_ids", "approver_ids", "assignee_id"),
+                params=(
+                    "approved_by_ids",
+                    "approver_ids",
+                    "assignee_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_level_merge_request_rule",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=(
+                    "project_id",
+                    "approval_rule_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_level_merge_request_rules",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_merge_request",
-                params=("approved_by_ids", "approver_ids", "assignee_id"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_merge_requests",
-                params=("approved_by_ids", "approver_ids", "assignee_id"),
+                params=(
+                    "approved_by_ids",
+                    "approver_ids",
+                    "assignee_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_merge_request_level_approvals",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -590,43 +749,72 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_get_merge_request_discussions",
-                params=("project_id", "merge_request_iid", "page", "per_page"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                    "page",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_resolve_merge_request_discussion",
-                params=("project_id", "merge_request_iid", "discussion_id"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                    "discussion_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_create_merge_request_discussion_note",
-                params=("project_id", "merge_request_iid", "discussion_id", "body"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                    "discussion_id",
+                    "body",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_merge_request_pipelines",
-                params=("project_id", "merge_request_iid", "page", "per_page"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                    "page",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_set_merge_request_auto_merge",
-                params=("project_id", "merge_request_iid", "sha"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                    "sha",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_close_merge_request",
-                params=("project_id", "merge_request_iid"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_mark_merge_request_ready",
-                params=("project_id", "merge_request_iid"),
+                params=(
+                    "project_id",
+                    "merge_request_iid",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -644,7 +832,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_accept_merge_request",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -654,19 +842,22 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_approve_merge_request",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_cancel_merge_when_pipeline_succeeds",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -677,7 +868,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_merged_branches",
-                params=("project_id", "branch", "ref"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -705,7 +896,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_unapprove_merge_request",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -717,7 +908,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_project_level_rule",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -727,7 +918,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_project_level_rule",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=(
+                    "project_id",
+                    "approval_rule_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -738,37 +932,49 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_edit_group_level_rule",
-                params=("project_id", "group_id", "allow_author_approval"),
+                params=(
+                    "group_id",
+                    "allow_author_approval",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_edit_project_level_rule",
-                params=("project_id", "group_id", "allow_author_approval"),
+                params=(
+                    "project_id",
+                    "allow_author_approval",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_level_rule",
-                params=("project_id", "group_id", "allow_author_approval"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_level_rule",
-                params=("project_id", "group_id", "allow_author_approval"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_require_code_owner_approvals_single_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_project_level_rule",
-                params=("project_id", "group_id", "approval_rule_id"),
+                params=(
+                    "project_id",
+                    "approval_rule_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -780,7 +986,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_get_commit_statuses",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -790,37 +999,49 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_pipeline",
-                params=("project_id", "total_pages", "max_pages"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_pipeline_jobs",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=(
+                    "project_id",
+                    "pipeline_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_pipelines",
-                params=("project_id", "total_pages", "max_pages"),
+                params=(
+                    "project_id",
+                    "max_pages",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_job",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=(
+                    "project_id",
+                    "job_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_job_log",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=(
+                    "project_id",
+                    "job_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_jobs",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -844,7 +1065,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_cancel_project_job",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=(
+                    "project_id",
+                    "job_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -854,7 +1078,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_erase_project_job",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=(
+                    "project_id",
+                    "job_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -878,25 +1105,35 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_post_build_status_to_commit",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_retry_project_job",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=(
+                    "project_id",
+                    "job_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_run_pipeline",
-                params=("project_id", "total_pages", "max_pages"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_run_project_job",
-                params=("project_id", "job_id", "job_variable_attributes"),
+                params=(
+                    "project_id",
+                    "job_id",
+                    "job_variable_attributes",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -908,7 +1145,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_pipeline_schedule",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -918,13 +1155,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_pipeline_schedule_variable",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_pipeline_schedule",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -935,7 +1172,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_pipeline_schedule_variable",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -946,37 +1183,37 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_edit_pipeline_schedule",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_pipeline_schedule",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_pipeline_schedules",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_pipelines_triggered_from_schedule",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_run_pipeline_schedule",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_take_pipeline_schedule_ownership",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -988,7 +1225,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_environment",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -998,7 +1235,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_environment",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1009,7 +1246,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_stopped_environments",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1020,49 +1257,49 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_environment",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_environments",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_protected_environment",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_protected_environments",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_protect_environment",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_stop_environment",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_stop_stale_environments",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_unprotect_environment",
-                params=("project_id", "max_pages", "page"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1073,13 +1310,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_update_environment",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_protected_environment",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -1091,7 +1328,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_delete_project_runner",
-                params=("runner_id", "description", "active"),
+                params=("runner_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1105,7 +1342,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_runner",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "runner_id",
+                    "token",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1116,49 +1356,68 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_enable_project_runner",
-                params=("runner_id", "description", "active"),
+                params=("runner_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_runners",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "paused",
+                    "tag_list",
+                    "group_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_runners",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "paused",
+                    "tag_list",
+                    "project_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_runner",
-                params=("runner_id", "description", "active"),
+                params=("runner_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_runner_jobs",
-                params=("runner_id", "description", "active"),
+                params=("runner_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_runners",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "paused",
+                    "tag_list",
+                    "status",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_pause_runner",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "runner_id",
+                    "description",
+                    "active",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_register_new_runner",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "description",
+                    "active",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -1170,31 +1429,39 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_reset_group_runner_token",
-                params=("runner_id", "description", "active"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_reset_project_runner_token",
-                params=("runner_id", "description", "active"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_reset_token",
-                params=("runner_id", "description", "active"),
+                params=("runner_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_runner_details",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "runner_id",
+                    "description",
+                    "active",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_verify_runner_authentication",
-                params=("runner_id", "description", "active"),
+                params=(
+                    "info",
+                    "token",
+                    "data",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -1206,7 +1473,11 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_tag",
-                params=("project_id", "tag", "ref"),
+                params=(
+                    "project_id",
+                    "tag",
+                    "ref",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1216,7 +1487,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_tag",
-                params=("project_id", "tag", "ref"),
+                params=(
+                    "project_id",
+                    "tag",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1227,55 +1501,73 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_protected_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_protected_branches",
-                params=("project_id", "branch", "ref"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_protected_tag",
-                params=("project_id", "tag", "ref"),
+                params=(
+                    "project_id",
+                    "tag",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_protected_tags",
-                params=("project_id", "tag", "ref"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_tag",
-                params=("project_id", "tag", "ref"),
+                params=(
+                    "project_id",
+                    "tag",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_tags",
-                params=("project_id", "tag", "ref"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_protect_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_protect_tag",
-                params=("project_id", "tag", "ref"),
+                params=(
+                    "project_id",
+                    "tag",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_unprotect_branch",
-                params=("project_id", "branch", "ref"),
+                params=(
+                    "project_id",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1286,7 +1578,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_unprotect_tag",
-                params=("project_id", "tag", "ref"),
+                params=(
+                    "project_id",
+                    "tag",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1303,7 +1598,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_release",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1313,13 +1608,13 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_release_evidence",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_release",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1330,55 +1625,62 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_download_release_asset",
-                params=("project_id", "tag_name", "direct_asset_path"),
+                params=(
+                    "project_id",
+                    "tag_name",
+                    "direct_asset_path",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_download_repository_package",
-                params=("project_id", "group_id", "package_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_releases",
-                params=("project_id", "group_id", "order_by"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_latest_release",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_latest_release_asset",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_latest_release_evidence",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_release_by_tag",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_releases",
-                params=("project_id", "group_id", "order_by"),
+                params=(
+                    "project_id",
+                    "order_by",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_repository_packages",
-                params=("project_id", "group_id", "package_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -1397,7 +1699,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_update_release",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -1409,7 +1711,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_group_deploy_token",
-                params=("project_id", "group_id", "token"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1419,13 +1721,16 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_project_deploy_token",
-                params=("project_id", "group_id", "token"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_group_deploy_token",
-                params=("group_id", "deploy_token_id"),
+                params=(
+                    "group_id",
+                    "deploy_token_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1436,7 +1741,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_project_deploy_token",
-                params=("project_id", "deploy_token_id"),
+                params=(
+                    "project_id",
+                    "deploy_token_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1447,31 +1755,41 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_deploy_tokens",
-                params=("project_id", "group_id", "token"),
+                params=(
+                    "max_pages",
+                    "page",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_deploy_token",
-                params=("group_id", "deploy_token_id"),
+                params=(
+                    "group_id",
+                    "deploy_token_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_group_deploy_tokens",
-                params=("project_id", "group_id", "token"),
+                params=("group_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_deploy_token",
-                params=("project_id", "deploy_token_id"),
+                params=(
+                    "project_id",
+                    "deploy_token_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_project_deploy_tokens",
-                params=("project_id", "group_id", "token"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -1482,24 +1800,14 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         description="Read vulnerabilities of a project, group or one finding",
         steps=(
             ToolStep(
-                "gitlab_get_group_vulnerabilities",
-                params=("project_id", "group_id", "vulnerability_id"),
-                result=("result",),
-                refusals=(
-                    Refusal(
-                        "access_denied", "the credential lacks access to the system"
-                    ),
-                ),
-            ),
-            ToolStep(
                 "gitlab_get_project_vulnerabilities",
-                params=("project_id", "group_id", "vulnerability_id"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_vulnerability",
-                params=("project_id", "group_id", "vulnerability_id"),
+                params=("vulnerability_id",),
                 result=("result",),
                 refusals=(),
             ),
@@ -1511,7 +1819,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_snippet",
-                params=("project_id", "snippet_id", "title"),
+                params=(
+                    "project_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1521,13 +1832,19 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_create_wiki_page",
-                params=("project_id", "slug", "content"),
+                params=(
+                    "project_id",
+                    "content",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_delete_snippet",
-                params=("project_id", "snippet_id", "title"),
+                params=(
+                    "project_id",
+                    "snippet_id",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1538,7 +1855,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_wiki_page",
-                params=("project_id", "slug", "content"),
+                params=(
+                    "project_id",
+                    "slug",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1549,43 +1869,63 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_snippet",
-                params=("project_id", "snippet_id", "title"),
+                params=(
+                    "project_id",
+                    "snippet_id",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_snippets",
-                params=("project_id", "snippet_id", "title"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_wiki_list",
-                params=("project_id", "slug", "content"),
+                params=("project_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_wiki_page",
-                params=("project_id", "slug", "content"),
+                params=(
+                    "project_id",
+                    "slug",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_snippet",
-                params=("project_id", "snippet_id", "title"),
+                params=(
+                    "project_id",
+                    "snippet_id",
+                    "title",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_wiki_page",
-                params=("project_id", "slug", "content"),
+                params=(
+                    "project_id",
+                    "slug",
+                    "content",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_upload_wiki_page_attachment",
-                params=("project_id", "file", "content", "encoding", "branch"),
+                params=(
+                    "project_id",
+                    "file",
+                    "content",
+                    "encoding",
+                    "branch",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -1597,7 +1937,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_user",
-                params=("username", "active", "blocked"),
+                params=("username",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1607,7 +1947,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_user",
-                params=("username", "active", "blocked"),
+                params=("user_id",),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1618,25 +1958,34 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_user",
-                params=("username", "active", "blocked"),
+                params=("user_id",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_get_users",
-                params=("username", "active", "blocked"),
+                params=(
+                    "username",
+                    "active",
+                    "blocked",
+                ),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_update_user",
-                params=("username", "active", "blocked"),
+                params=("username",),
                 result=("result",),
                 refusals=(),
             ),
             ToolStep(
                 "gitlab_find_user",
-                params=("email", "username", "provider", "extern_uid"),
+                params=(
+                    "email",
+                    "username",
+                    "provider",
+                    "extern_uid",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1686,7 +2035,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_set_user_state",
-                params=("user_id", "state"),
+                params=(
+                    "user_id",
+                    "state",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1699,7 +2051,12 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_set_member",
-                params=("scope", "scope_id", "user_id", "access_level"),
+                params=(
+                    "scope",
+                    "scope_id",
+                    "user_id",
+                    "access_level",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1722,7 +2079,11 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_get_projects",
-                params=("project_id", "group_id", "allow_merge_on_skipped_pipeline"),
+                params=(
+                    "max_pages",
+                    "page",
+                    "per_page",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1744,7 +2105,10 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_create_commit_comment",
-                params=("project_id", "commit_hash", "branch"),
+                params=(
+                    "project_id",
+                    "commit_hash",
+                ),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -2077,7 +2441,6 @@ LINKS: tuple[SurfaceLink, ...] = (
     SurfaceLink(
         "triage-vulnerabilities",
         tools=(
-            "gitlab_get_group_vulnerabilities",
             "gitlab_get_project_vulnerabilities",
             "gitlab_get_vulnerability",
         ),

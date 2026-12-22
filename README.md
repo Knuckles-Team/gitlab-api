@@ -159,7 +159,6 @@ _Auto-generated from the live MCP server — do not edit by hand._
 | `gitlab_get_group_releases` | `USERS_GROUPSTOOL` | Get information about releases in a group. |
 | `gitlab_get_group_runners` | `PIPELINESTOOL` | Get information about runners in a group. |
 | `gitlab_get_group_subgroups` | `USERS_GROUPSTOOL` | Get subgroups of a specific group. |
-| `gitlab_get_group_vulnerabilities` | `VULNERABILITIESTOOL` | Get a group's security vulnerability findings (Ultimate). |
 | `gitlab_get_groups` | `USERS_GROUPSTOOL` | Get a list of groups. |
 | `gitlab_get_issue` | `ISSUESTOOL` | Get a single issue. |
 | `gitlab_get_issues` | `ISSUESTOOL` | Get list of issues. Can filter by project_id. |

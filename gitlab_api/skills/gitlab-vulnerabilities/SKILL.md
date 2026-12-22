@@ -24,7 +24,7 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 ## Steps
 
 1. Resolve the project or group with `gitlab_get_project`(project_id) or `gitlab_get_group`(group_id). Verify the id matches the target.
-2. List findings with `gitlab_get_project_vulnerabilities`(project_id) or `gitlab_get_group_vulnerabilities`(group_id). Verify severity and state are shown per finding.
+2. List findings with `gitlab_get_project_vulnerabilities`(project_id). Verify severity and state are shown per finding.
 3. Inspect one with `gitlab_get_vulnerability`(vulnerability_id). Verify the response names the affected package or file.
 4. Read the dependency list with `gitlab_get_project_dependencies`(project_id, package_manager). Verify versions are shown for vulnerable packages.
 
@@ -42,6 +42,5 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 
 Read vulnerabilities of a project, group or one finding. Contract steps, in order:
 
-1. `gitlab_get_group_vulnerabilities`(; optional project_id, group_id, vulnerability_id, package_manager, max_pages, per_page)
-2. `gitlab_get_project_vulnerabilities`(; optional project_id, group_id, vulnerability_id, package_manager, max_pages, per_page)
-3. `gitlab_get_vulnerability`(; optional project_id, group_id, vulnerability_id, package_manager, max_pages, per_page)
+1. `gitlab_get_project_vulnerabilities`(; optional project_id, max_pages, per_page, page)
+2. `gitlab_get_vulnerability`(; optional vulnerability_id)
