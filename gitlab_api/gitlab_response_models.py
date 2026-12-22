@@ -1201,8 +1201,8 @@ class Membership(SecretSafeModel):
     expires_at: datetime | None = Field(
         default=None, description="Timestamp of when the membership expires"
     )
-    access_level: dict | None = Field(
-        default=None, description="Access level details of the membership"
+    access_level: int | dict | None = Field(
+        default=None, description="Access level of the member, for example 30"
     )
 
 
@@ -3869,6 +3869,27 @@ class Agents(SecretSafeModel):
     user: User | None = Field(
         default=None, description="User associated with the agents"
     )
+
+
+class CommitReference(SecretSafeModel):
+    """A branch or tag that contains a commit."""
+
+    model_config = ConfigDict(extra="allow")
+    base_type: str = Field(default="CommitReference")
+    type: str | None = Field(default=None, description="branch or tag")
+    name: str | None = Field(default=None, description="Name of the branch or tag")
+
+
+class CommitDiscussion(SecretSafeModel):
+    """A discussion on a commit, with its notes."""
+
+    model_config = ConfigDict(extra="allow")
+    base_type: str = Field(default="CommitDiscussion")
+    id: str | None = Field(default=None, description="ID of the discussion")
+    individual_note: bool | None = Field(
+        default=None, description="Whether it is a single note without replies"
+    )
+    notes: list[Comment] | None = Field(default=None, description="Its notes")
 
 
 class CommitPreview(SecretSafeModel):

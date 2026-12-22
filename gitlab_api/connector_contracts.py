@@ -285,7 +285,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_label",
-                params=("project_id", "name", "color"),
+                params=("project_id", "name"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -348,7 +348,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_label",
-                params=("project_id", "name", "color"),
+                params=("project_id", "name"),
                 result=("result",),
                 refusals=(),
             ),
@@ -396,7 +396,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_update_label",
-                params=("project_id", "name", "color"),
+                params=("project_id", "name", "new_name", "color", "description"),
                 result=("result",),
                 refusals=(),
             ),
@@ -896,7 +896,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_run_project_job",
-                params=("project_id", "pipeline_id", "job_id"),
+                params=("project_id", "job_id", "job_variable_attributes"),
                 result=("result",),
                 refusals=(),
             ),
@@ -1330,7 +1330,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_download_release_asset",
-                params=("project_id", "group_id", "order_by"),
+                params=("project_id", "tag_name", "direct_asset_path"),
                 result=("result",),
                 refusals=(),
             ),
@@ -1384,7 +1384,14 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_publish_repository_package",
-                params=("project_id", "group_id", "package_id"),
+                params=(
+                    "project_id",
+                    "package_name",
+                    "package_version",
+                    "file_name",
+                    "content",
+                    "encoding",
+                ),
                 result=("result",),
                 refusals=(),
             ),
@@ -1418,7 +1425,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_group_deploy_token",
-                params=("project_id", "group_id", "token"),
+                params=("group_id", "deploy_token_id"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1429,7 +1436,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_delete_project_deploy_token",
-                params=("project_id", "group_id", "token"),
+                params=("project_id", "deploy_token_id"),
                 result=("result",),
                 refusals=(
                     Refusal(
@@ -1446,7 +1453,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_group_deploy_token",
-                params=("project_id", "group_id", "token"),
+                params=("group_id", "deploy_token_id"),
                 result=("result",),
                 refusals=(),
             ),
@@ -1458,7 +1465,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_get_project_deploy_token",
-                params=("project_id", "group_id", "token"),
+                params=("project_id", "deploy_token_id"),
                 result=("result",),
                 refusals=(),
             ),
@@ -1578,7 +1585,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
             ),
             ToolStep(
                 "gitlab_upload_wiki_page_attachment",
-                params=("project_id", "slug", "content"),
+                params=("project_id", "file", "content", "encoding", "branch"),
                 result=("result",),
                 refusals=(),
             ),

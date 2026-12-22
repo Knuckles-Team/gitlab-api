@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gitlab_instances_list` also answers `count`.
 - `gitlab_delete_stopped_environments` always sends `dry_run`: the default `true` deletes nothing, `dry_run=false` schedules the deletion.
 - A cherry-pick or revert dry run answers `committed: false` and says that nothing was committed. Cherry-pick and `gitlab_create_commit` send `message`.
+- A list starts at `page`, returns each page once and in order, and fails when one of its pages fails. The lists of a commit are read page by page.
+- `gitlab_publish_repository_package` and `gitlab_upload_wiki_page_attachment` need `content` (text, or base64 with `encoding="base64"`) and send it.
+- The project and group deploy-token tools take `deploy_token_id`. `gitlab_download_release_asset` takes `project_id`.
+
+### Fixed
+- These operations send their request and accept the answer: tags and protected tags, branch protection and code-owner approvals, job runs with variables, deploy tokens, labels, milestones, epics, snippets, notes, approval rules, members, runners, namespaces, wiki lists, commit references, discussions and signatures, pipeline-schedule ownership and release assets.
+- Project paths, branches, tags and labels with a slash or a space are encoded. An empty name, `.` and `..` are refused.
+- A release carries its `name` and a wiki page its `format`.
 
 ## [27.3.26] - 2026-12-03
 

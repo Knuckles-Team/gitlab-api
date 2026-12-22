@@ -90,8 +90,8 @@ def test_paginated_fetching_and_fallbacks():
     resp_dict._content = b'{"error": "not a list"}'
     with patch("requests.Session.get", return_value=resp_dict):
         model = ProjectModel(owned=True)
-        res = client._fetch_next_page("/projects", model, {}, 1)
-        assert res == []
+        _, rows = client._fetch_page("/projects", model, {}, 1)
+        assert rows == []
 
     # 2. Multi-page pagination loop
     from requests.structures import CaseInsensitiveDict
@@ -150,7 +150,7 @@ def test_pagination_limits_and_ranges():
         model = ProjectModel(owned=True)
         model.max_pages = None
         resp_obj, data_list = client._fetch_all_pages("/projects", model)
-        assert model.max_pages == 10
+        assert len(data_list) == 10
         assert sorted(requested_pages_1) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
     # Test case 2: total_pages = 15, max_pages explicitly set to 4. It should fetch exactly 4 pages.
@@ -174,7 +174,7 @@ def test_pagination_limits_and_ranges():
         model = ProjectModel(owned=True)
         model.max_pages = 4
         resp_obj, data_list = client._fetch_all_pages("/projects", model)
-        assert model.max_pages == 4
+        assert len(data_list) == 4
         assert sorted(requested_pages_2) == [1, 2, 3, 4]
 
 

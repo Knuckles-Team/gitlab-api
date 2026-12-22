@@ -2,7 +2,9 @@
 
 import logging
 from base64 import b64encode
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, TypeVar
+from urllib.parse import quote, unquote
 
 import requests
 from scion_sdk.config import setting
@@ -21,6 +23,27 @@ from scion_sdk.exceptions import (
 T = TypeVar("T")
 
 DEFAULT_REQUEST_TIMEOUT = 30.0
+
+#: How many pages a list reads when the caller sets no ``max_pages``.
+DEFAULT_MAX_PAGES = 10
+
+
+# Row: CONN-GITLAB-API-R014
+def segment(value: Any) -> str:
+    """``value`` as one part of a URL path: a project path or a branch with a slash.
+
+    A value that is already encoded stays as it is. An empty value, ``.`` and
+    ``..`` would address another object, up to the whole project, and are refused.
+    """
+    plain = unquote(str(value))
+    if plain in {"", ".", ".."}:
+        raise ParameterError(f"{plain!r} does not name an object")
+    return quote(plain, safe="")
+
+
+def segments(path: str) -> str:
+    """``path``, with or without a leading slash, as parts of a URL path."""
+    return "/".join(segment(part) for part in path.removeprefix("/").split("/"))
 
 
 def request_timeout() -> float:
@@ -152,109 +175,73 @@ class GitLabApiBase:
         logging.debug(f"Switched to headers at index {self._current_header_index}")
         return True
 
-    def _fetch_next_page(
-        self, endpoint: str, model: T, header: dict, page: int
-    ) -> list[dict]:
-        """Fetch a single page of data from the specified endpoint"""
-        import copy
+    @staticmethod
+    def _page_params(model: Any, page: int) -> dict[str, Any]:
+        """The filters of ``model`` for one page; every list takes the paging."""
+        params = dict(getattr(model, "api_parameters", None) or {})
+        size = getattr(model, "per_page", None) or params.get("per_page") or 100
+        return params | {"page": page, "per_page": size}
 
-        local_model = copy.copy(model)
-        local_model.page = page
-        local_model.model_post_init(local_model)
+    def _fetch_page(
+        self, endpoint: str, model: Any, header: dict, page: int
+    ) -> tuple[requests.Response, list[dict]]:
+        """One page of a list. A refused request raises; it is not an empty list."""
         response = self._session.get(
             url=f"{self.url}{endpoint}",
-            params=local_model.api_parameters,
+            params=self._page_params(model, page),
             headers=header,
         )
-        page_data = response.json()
-        return page_data if isinstance(page_data, list) else []
+        response.raise_for_status()
+        rows = response.json()
+        return response, rows if isinstance(rows, list) else []
 
-    def _fetch_initial_page(
-        self, initial_endpoint: str, model: T, headers_to_use: list[dict]
-    ) -> tuple[requests.Response, int, list[dict]]:
-        """Fetch page 1 and report the total page count GitLab returns for the query."""
-        response = self._session.get(
-            url=f"{self.url}{initial_endpoint}",
-            params=model.api_parameters,
-            headers=headers_to_use[0],
-        )
-        total_pages = int(response.headers.get("X-Total-Pages", 1))
-        try:
-            initial_data = response.json()
-        except Exception:
-            logging.error(
-                "GitLab response decoding failed: status_code=%s",
-                response.status_code,
-            )
-            raise
-        page_data = initial_data if isinstance(initial_data, list) else []
-        return response, total_pages, page_data
-
-    @staticmethod
-    def _resolve_max_pages(model: T, total_pages: int) -> int:
-        """Cap model.max_pages at the server total, defaulting to up to 10 pages."""
-        # Fetch all pages by default (max up to 10) if max_pages is None, 0, or unset
-        current = getattr(model, "max_pages", None)
-        if not current:
-            model.max_pages = min(total_pages, 10)
-        elif current > total_pages:
-            model.max_pages = total_pages
-        return model.max_pages
-
-    def _fetch_remaining_pages(
-        self, initial_endpoint: str, model: T, headers_to_use: list[dict]
+    def _follow_pages(
+        self, endpoint: str, model: Any, response: requests.Response, count: int
     ) -> list[dict]:
-        """Fetch pages 2..max_pages in parallel, rotating across available headers."""
-        from concurrent.futures import ThreadPoolExecutor, as_completed
+        """The further pages of a list so long that GitLab states no total."""
+        rows: list[dict] = []
+        for _ in range(count - 1):
+            following = response.headers.get("X-Next-Page")
+            if not following:
+                break
+            response, more = self._fetch_page(
+                endpoint, model, self.headers, int(following)
+            )
+            rows += more
+        return rows
 
-        collected: list[dict] = []
-        with ThreadPoolExecutor(max_workers=len(headers_to_use)) as executor:
-            future_to_page = {
-                executor.submit(
-                    self._fetch_next_page,
-                    initial_endpoint,
-                    model,
-                    headers_to_use[header_idx % len(headers_to_use)],
-                    page,
-                ): page
-                for header_idx, page in enumerate(range(2, model.max_pages + 1))
-            }
-            for future in as_completed(future_to_page):
-                try:
-                    collected.extend(future.result())
-                except Exception as e:
-                    logging.error(
-                        "Paginated request failed: error_type=%s",
-                        type(e).__name__,
-                    )
-        return collected
-
+    # Row: CONN-GITLAB-API-R013
     def _fetch_all_pages(
         self,
         endpoint: str,
-        model: T,
+        model: Any,
         id_field: str | None = None,
         id_value: Any | None = None,
     ) -> tuple[requests.Response, list[dict]]:
-        """Generic method to fetch all pages with parallelization"""
+        """The rows from ``model.page`` on, in order, at most ``max_pages`` pages.
+
+        Without ``max_pages`` it reads up to :data:`DEFAULT_MAX_PAGES` pages. A
+        page that fails raises, so a list is never silently incomplete.
+        """
         if id_field and getattr(model, id_field) is None:
             raise MissingParameterError
-
-        headers_to_use = (
-            self.headers_parallel if self.headers_parallel else [self.headers]
-        )
-        initial_endpoint = (
-            endpoint.format(id=id_value) if "{id}" in endpoint else endpoint
-        )
-
-        total_pages_response, total_pages, all_data = self._fetch_initial_page(
-            initial_endpoint, model, headers_to_use
-        )
-        max_pages = self._resolve_max_pages(model, total_pages)
-
-        if max_pages > 1:
-            all_data.extend(
-                self._fetch_remaining_pages(initial_endpoint, model, headers_to_use)
-            )
-
-        return total_pages_response, all_data
+        headers = self.headers_parallel or [self.headers]
+        endpoint = endpoint.replace("{id}", segment(id_value))
+        first = getattr(model, "page", None) or 1
+        response, rows = self._fetch_page(endpoint, model, headers[0], first)
+        count = getattr(model, "max_pages", None) or DEFAULT_MAX_PAGES
+        if "X-Total-Pages" not in response.headers:
+            return response, rows + self._follow_pages(endpoint, model, response, count)
+        total = int(response.headers["X-Total-Pages"] or 1)
+        rest = range(first + 1, min(total, first + count - 1) + 1)
+        if rest:
+            with ThreadPoolExecutor(max_workers=len(headers)) as executor:
+                pages = executor.map(
+                    lambda page: self._fetch_page(
+                        endpoint, model, headers[page % len(headers)], page
+                    ),
+                    rest,
+                )
+                for _, more in pages:
+                    rows = rows + more
+        return response, rows

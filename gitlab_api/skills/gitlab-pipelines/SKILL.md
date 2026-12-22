@@ -65,7 +65,7 @@ Run, retry, cancel and erase pipelines and jobs and post build status. Contract 
 6. `gitlab_post_build_status_to_commit`(; optional project_id, commit_hash, branch, message, state)
 7. `gitlab_retry_project_job`(; optional project_id, pipeline_id, job_id, scope, total_pages, max_pages)
 8. `gitlab_run_pipeline`(; optional project_id, total_pages, max_pages, per_page, page, status)
-9. `gitlab_run_project_job`(; optional project_id, pipeline_id, job_id, scope, total_pages, max_pages)
+9. `gitlab_run_project_job`(; optional project_id, job_id, job_variable_attributes)
 
 ### manage-pipeline-schedules
 
