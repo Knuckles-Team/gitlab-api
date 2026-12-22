@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+- A tool lists only the parameters that reach GitLab. About 4,300 entries without a documented effect on their tool's endpoint are gone, and a call that still passes one is refused. For example, `gitlab_get_projects` no longer takes `group_id`; `gitlab_get_group_projects` lists the projects of a group.
+- `gitlab_get_group_vulnerabilities` is removed: GitLab documents no such endpoint. `gitlab_get_project_vulnerabilities` lists those of a project.
+
+### Added
+- The answer of a list that goes on holds `next_page`, the page to ask for next.
+- `page`, `per_page` and `max_pages` on every list that had none.
+
+### Fixed
+- These filters reach GitLab: `scope` of jobs and merge requests; `order_by`, `sort` and `include_html_description` of releases; type, name, version and order of packages; `render_html` and `version` of a wiki page; `created_before` and `sort` of merge requests; `name` of environments; `visibility` of groups; and every filter set to `false`.
+- Filters accept the values GitLab documents, for example `order_by="last_activity_at"` for projects.
+- `scopes` of a new deploy token is sent as a list and may name several.
+
 ## [27.4.0] - 2026-12-22
 
 ### Breaking

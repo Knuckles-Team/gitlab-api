@@ -168,7 +168,6 @@ EFFECTS: dict[str, str] = {
     "gitlab_get_group_releases": "read",
     "gitlab_get_group_runners": "read",
     "gitlab_get_group_subgroups": "read",
-    "gitlab_get_group_vulnerabilities": "read",
     "gitlab_get_groups": "read",
     "gitlab_get_issue": "read",
     "gitlab_get_issues": "read",

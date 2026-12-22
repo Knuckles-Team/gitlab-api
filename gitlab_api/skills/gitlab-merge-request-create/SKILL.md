@@ -43,10 +43,10 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 
 Branch, commit and open a merge request. Contract steps, in order:
 
-1. `gitlab_cherry_pick_commit`(; optional project_id, commit_hash, branch, dry_run, message, state)
-2. `gitlab_create_branch`(; optional project_id, branch, ref, max_pages, page, per_page)
-3. `gitlab_create_commit`(; optional project_id, commit_hash, branch, message, state)
-4. `gitlab_create_merge_request`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after)
-5. `gitlab_get_branch`(; optional project_id, branch, ref, max_pages, page, per_page)
-6. `gitlab_get_branches`(; optional project_id, branch, ref, max_pages, page, per_page)
-7. `gitlab_revert_commit`(; optional project_id, commit_hash, branch, dry_run, message, state)
+1. `gitlab_cherry_pick_commit`(; optional project_id, commit_hash, branch, dry_run, message, data)
+2. `gitlab_create_branch`(; optional project_id, branch, ref)
+3. `gitlab_create_commit`(; optional project_id, branch, message, actions, start_branch, start_sha, start_project, author_email, author_name, stats, force, data)
+4. `gitlab_create_merge_request`(; optional assignee_id, labels, milestone, project_id, source_branch, target_branch, title, allow_collaboration, allow_maintainer_to_push, approvals_before_merge, assignee_ids, description, milestone_id, remove_source_branch, reviewer_ids, squash, target_project_id, data)
+5. `gitlab_get_branch`(; optional project_id, branch)
+6. `gitlab_get_branches`(; optional project_id, max_pages, page, per_page)
+7. `gitlab_revert_commit`(; optional project_id, commit_hash, branch, dry_run, data)

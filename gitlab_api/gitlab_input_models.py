@@ -16,14 +16,11 @@ from scion_sdk.exceptions import (
 )
 
 
-def _set_truthy_attrs(target: dict[str, Any], obj: Any, names: Sequence[str]) -> None:
-    """Copy every named attribute of ``obj`` into ``target`` under its own
-    name, but only when the attribute is truthy (mirrors the repeated
-    ``if self.x: params["x"] = self.x`` pattern used to build api_parameters).
-    """
+def _set_given_attrs(target: dict[str, Any], obj: Any, names: Sequence[str]) -> None:
+    """Copy every named attribute of ``obj`` that the caller gave into ``target``."""
     for name in names:
         value = getattr(obj, name)
-        if value:
+        if value is not None:
             target[name] = value
 
 
@@ -67,13 +64,13 @@ class BranchModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.branch:
+        if self.branch is not None:
             self.api_parameters["branch"] = self.branch
-        if self.ref:
+        if self.ref is not None:
             self.api_parameters["ref"] = self.ref
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
 
 
@@ -201,21 +198,21 @@ class CommitModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
-        if self.since:
+        if self.since is not None:
             self.api_parameters["since"] = self.since
-        if self.until:
+        if self.until is not None:
             self.api_parameters["until"] = self.until
-        if self.path:
+        if self.path is not None:
             self.api_parameters["path"] = self.path
-        if self.all:
+        if self.all is not None:
             self.api_parameters["all"] = self.all
-        if self.with_stats:
+        if self.with_stats is not None:
             self.api_parameters["with_stats"] = self.with_stats
-        if self.ref_name:
+        if self.ref_name is not None:
             self.api_parameters["ref_name"] = self.ref_name
 
     @field_validator("stats", "force")
@@ -301,6 +298,7 @@ class CommitModel(BaseModel):
             "success",
             "failed",
             "canceled",
+            "skipped",
         ]:
             raise ValueError("Invalid states")
         return v
@@ -355,7 +353,11 @@ class CommitModel(BaseModel):
         Raises:
         - ValueError: If 'rule_type' is provided and not a valid rule type.
         """
-        if v is not None and v.lower() not in ["any_approver", "regular"]:
+        if v is not None and v.lower() not in [
+            "any_approver",
+            "regular",
+            "report_approver",
+        ]:
             raise ValueError("Invalid rule_type")
         return v
 
@@ -420,9 +422,9 @@ class TagModel(BaseModel):
 
     def model_post_init(self, _context):
         self.api_parameters = {}
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
 
     @field_validator("project_id")
@@ -511,13 +513,13 @@ class IssueModel(BaseModel):
 
     def model_post_init(self, _context):
         self.api_parameters = {}
-        if self.state:
+        if self.state is not None:
             self.api_parameters["state"] = self.state
-        if self.labels:
+        if self.labels is not None:
             self.api_parameters["labels"] = self.labels
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
 
     @model_validator(mode="before")
@@ -547,7 +549,7 @@ class IssueModel(BaseModel):
 
     @field_validator("state")
     def validate_state(cls, v):
-        if v and v not in ["opened", "closed"]:
+        if v and v not in ["opened", "closed", "all"]:
             raise ValueError("State must be 'opened' or 'closed'")
         return v
 
@@ -583,7 +585,7 @@ class DeployTokenModel(BaseModel):
     expires_at: str | None = None
     username: str | None = None
     username: str | None = None
-    scopes: str | None = None
+    scopes: list[str] | None = None
     api_parameters: dict | None = Field(description="API Parameters", default=None)
     max_pages: int | None = Field(
         description="Max amount of pages to retrieve", default=None
@@ -596,9 +598,9 @@ class DeployTokenModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
 
     @field_validator("expires_at")
@@ -629,7 +631,7 @@ class DeployTokenModel(BaseModel):
             return v
         return str(v).strip("'\"")
 
-    @field_validator("name", "username", "scopes")
+    @field_validator("name", "username")
     def validate_string_parameters(cls, v):
         """
         Validate string parameters to ensure they are valid strings.
@@ -647,7 +649,7 @@ class DeployTokenModel(BaseModel):
             raise ParameterError
         return v
 
-    @field_validator("scopes")
+    @field_validator("scopes", mode="before")
     def validate_scopes(cls, v):
         """
         Validate the 'scopes' parameter to ensure it is a valid scope.
@@ -656,7 +658,7 @@ class DeployTokenModel(BaseModel):
         - v: The value of 'scopes'.
 
         Returns:
-        - str: The validated 'scopes' value.
+        - list: The validated 'scopes' values.
 
         Raises:
         - ParameterError: If 'scopes' is provided and not a valid scope.
@@ -667,10 +669,13 @@ class DeployTokenModel(BaseModel):
             "write_registry",
             "read_package_registry",
             "write_package_registry",
+            "read_virtual_registry",
+            "write_virtual_registry",
         ]
-        if v is not None and v.lower() not in valid_scopes:
+        scopes = [v] if isinstance(v, str) else v
+        if scopes is not None and not set(scopes) <= set(valid_scopes):
             raise ParameterError
-        return v
+        return scopes
 
 
 class GroupModel(BaseModel):
@@ -931,14 +936,29 @@ class GroupModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.max_pages:
-            self.api_parameters["max_pages"] = self.max_pages
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
-        if self.total_pages:
-            self.api_parameters["total_pages"] = self.total_pages
+
+
+_JOB_STATES = frozenset(
+    {
+        "created",
+        "waiting_for_resource",
+        "preparing",
+        "waiting_for_callback",
+        "pending",
+        "running",
+        "success",
+        "failed",
+        "canceling",
+        "canceled",
+        "skipped",
+        "manual",
+        "scheduled",
+    }
+)
 
 
 class JobModel(BaseModel):
@@ -1026,48 +1046,24 @@ class JobModel(BaseModel):
             raise ParameterError
         return v
 
-    @field_validator("scope")
+    @field_validator("scope", mode="before")
     def validate_scope(cls, v):
-        """
-        Validate the 'scope' parameter to ensure it is a valid list of job scopes.
-
-        Args:
-        - v: The value of 'scope'.
-
-        Returns:
-        - List[str]: The validated 'scope' value.
-
-        Raises:
-        - ParameterError: If 'scope' contains invalid values.
-        """
-        if v.lower() not in [
-            "created",
-            "pending",
-            "running",
-            "failed",
-            "success",
-            "canceled",
-            "skipped",
-            "waiting_for_resource",
-            "manual",
-        ]:
-            raise ParameterError
-        return v.lower()
+        """The job states to return: one of them, or a list."""
+        states = [v] if isinstance(v, str) else v
+        if states is not None and not set(states) <= _JOB_STATES:
+            raise ValueError(f"scope takes {', '.join(sorted(_JOB_STATES))}")
+        return states
 
     def model_post_init(self, _context):
         """
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.max_pages:
-            self.api_parameters["max_pages"] = self.max_pages
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
-        if self.total_pages:
-            self.api_parameters["total_pages"] = self.total_pages
-        if self.scope:
+        if self.scope is not None:
             self.api_parameters["scope[]"] = self.scope
 
 
@@ -1086,6 +1082,7 @@ class MembersModel(BaseModel):
     The class includes field_validator functions for specific attribute validations.
     """
 
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     group_id: int | str | None = None
     project_id: int | str | None = None
     per_page: int | None = Field(description="Results per page", default=100)
@@ -1132,9 +1129,9 @@ class MembersModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
 
 
@@ -1145,19 +1142,19 @@ _MERGE_REQUEST_LIST_PARAM_FIELDS = (
     "author_id",
     "author_username",
     "created_after",
+    "created_before",
     "deployed_after",
     "deployed_before",
     "environment",
-    "search_in",
     "labels",
     "milestone",
     "my_reaction_emoji",
-    "search_exclude",
     "order_by",
     "reviewer_id",
     "reviewer_username",
     "scope",
     "search",
+    "sort",
     "source_branch",
     "state",
     "target_branch",
@@ -1247,7 +1244,7 @@ class MergeRequestModel(BaseModel):
     order_by: str | None = None
     reviewer_id: int | str | None = None
     reviewer_username: str | None = None
-    scope: list[str] | None = None
+    scope: str | None = None
     search: str | None = None
     sort: str | None = None
     source_branch: str | None = None
@@ -1281,7 +1278,7 @@ class MergeRequestModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        _set_truthy_attrs(self.api_parameters, self, _MERGE_REQUEST_LIST_PARAM_FIELDS)
+        _set_given_attrs(self.api_parameters, self, _MERGE_REQUEST_LIST_PARAM_FIELDS)
 
     @model_validator(mode="before")
     def build_data(cls, values):
@@ -1323,8 +1320,8 @@ class MergeRequestModel(BaseModel):
         Raises:
         - ValueError: If 'value' is not a valid scope.
         """
-        valid_scopes = ["created_by_me", "assigned_to_me", "all"]
-        if value and not all(scope in valid_scopes for scope in value.lower()):
+        valid_scopes = ["created_by_me", "assigned_to_me", "reviews_for_me", "all"]
+        if value and value.lower() not in valid_scopes:
             raise ValueError("Invalid scope values")
         return value.lower()
 
@@ -1390,7 +1387,7 @@ class MergeRequestModel(BaseModel):
         - ValueError: If 'value' is not a valid state value.
         """
 
-        valid_states = ["opened", "closed", "locked", "merged"]
+        valid_states = ["opened", "closed", "locked", "merged", "all"]
         if value and value.lower() not in valid_states:
             raise ValueError("Invalid state value")
         return value.lower()
@@ -1549,6 +1546,9 @@ class MergeRequestRuleModel(BaseModel):
     - Example 2: Another example of usage.
     """
 
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     project_id: int | str | None = None
     group_id: int | str | None = None
     approval_rule_id: int | str | None = None
@@ -1596,7 +1596,7 @@ class MergeRequestRuleModel(BaseModel):
         - ValueError: If 'value' is not a valid rule_type.
         """
 
-        if value not in ["any_approver", "regular"]:
+        if value not in ["any_approver", "regular", "report_approver"]:
             raise ValueError("Invalid rule_type")
         return value
 
@@ -1691,25 +1691,25 @@ class MergeRequestRuleSettingsModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.allow_author_approval:
+        if self.allow_author_approval is not None:
             self.api_parameters["allow_author_approval"] = self.allow_author_approval
-        if self.allow_committer_approval:
+        if self.allow_committer_approval is not None:
             self.api_parameters["allow_committer_approval"] = (
                 self.allow_committer_approval
             )
-        if self.allow_overrides_to_approver_list_per_merge_request:
+        if self.allow_overrides_to_approver_list_per_merge_request is not None:
             self.api_parameters[
                 "allow_overrides_to_approver_list_per_merge_request"
             ] = self.allow_overrides_to_approver_list_per_merge_request
-        if self.retain_approvals_on_push:
+        if self.retain_approvals_on_push is not None:
             self.api_parameters["retain_approvals_on_push"] = (
                 self.retain_approvals_on_push
             )
-        if self.selective_code_owner_removals:
+        if self.selective_code_owner_removals is not None:
             self.api_parameters["selective_code_owner_removals"] = (
                 self.selective_code_owner_removals
             )
-        if self.require_reauthentication_to_approve:
+        if self.require_reauthentication_to_approve is not None:
             self.api_parameters["require_reauthentication_to_approve"] = (
                 self.require_reauthentication_to_approve
             )
@@ -1748,6 +1748,8 @@ class NamespaceModel(BaseModel):
 
     """
 
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
     namespace_id: int | str | None = None
     search: str | None = Field(description="Search parameters", default=None)
     owned_only: bool | None = Field(
@@ -1767,11 +1769,11 @@ class NamespaceModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.search:
+        if self.search is not None:
             self.api_parameters["search"] = self.search
-        if self.owned_only:
+        if self.owned_only is not None:
             self.api_parameters["owned_only"] = self.owned_only
-        if self.top_level_only:
+        if self.top_level_only is not None:
             self.api_parameters["top_level_only"] = self.top_level_only
 
     @model_validator(mode="before")
@@ -1829,11 +1831,11 @@ class PackageModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.status:
+        if self.status is not None:
             self.api_parameters["status"] = self.status
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
-        if self.ref:
+        if self.ref is not None:
             self.api_parameters["ref"] = self.ref
 
     @field_validator("file_name", "package_name")
@@ -1873,7 +1875,14 @@ class PackageModel(BaseModel):
         Raises:
         - ValueError: If 'value' is not a valid status.
         """
-        if value not in ["default", "hidden"]:
+        if value not in [
+            "default",
+            "hidden",
+            "processing",
+            "error",
+            "pending_destruction",
+            "deprecated",
+        ]:
             raise ValueError("Invalid rule_type")
         return value
 
@@ -1962,17 +1971,13 @@ class PipelineModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.max_pages:
-            self.api_parameters["max_pages"] = self.max_pages
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
-        if self.total_pages:
-            self.api_parameters["total_pages"] = self.total_pages
-        if self.status:
+        if self.status is not None:
             self.api_parameters["status"] = self.status
-        if self.ref:
+        if self.ref is not None:
             self.api_parameters["ref"] = self.ref
 
 
@@ -1984,11 +1989,9 @@ _PROJECT_LIST_PARAM_FIELDS = (
     "force",
     "group_access",
     "expires_at",
-    "max_pages",
     "tag_name",
     "page",
     "per_page",
-    "total_pages",
     "id_after",
     "id_before",
     "imported",
@@ -2249,7 +2252,7 @@ class ProjectModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        _set_truthy_attrs(self.api_parameters, self, _PROJECT_LIST_PARAM_FIELDS)
+        _set_given_attrs(self.api_parameters, self, _PROJECT_LIST_PARAM_FIELDS)
 
     @model_validator(mode="before")
     def build_data(cls, values):
@@ -2436,7 +2439,22 @@ class ProjectModel(BaseModel):
         - ValueError: If the value is not a valid order_by.
         """
         lower_value = value.lower()
-        if lower_value not in ["id", "name", "username", "created_at", "updated_at"]:
+        if lower_value not in [
+            "id",
+            "name",
+            "created_at",
+            "updated_at",
+            "path",
+            "star_count",
+            "last_activity_at",
+            "similarity",
+            "repository_size",
+            "storage_size",
+            "packages_size",
+            "wiki_size",
+            "email",
+            "commits",
+        ]:
             raise ValueError("Invalid order_by")
         return lower_value
 
@@ -2511,17 +2529,17 @@ class ProtectedBranchModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.branch:
+        if self.branch is not None:
             self.api_parameters["name"] = self.branch
-        if self.push_access_level:
+        if self.push_access_level is not None:
             self.api_parameters["push_access_level"] = self.push_access_level
-        if self.merge_access_level:
+        if self.merge_access_level is not None:
             self.api_parameters["merge_access_level"] = self.merge_access_level
-        if self.unprotect_access_level:
+        if self.unprotect_access_level is not None:
             self.api_parameters["unprotect_access_level"] = self.unprotect_access_level
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
         if self.argument:
             pass
@@ -2670,16 +2688,12 @@ class ReleaseModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.simple:
+        if self.simple is not None:
             self.api_parameters["simple"] = self.simple
-        if self.max_pages:
-            self.api_parameters["max_pages"] = self.max_pages
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
-        if self.total_pages:
-            self.api_parameters["total_pages"] = self.total_pages
 
     @model_validator(mode="before")
     def build_data(cls, values):
@@ -2722,7 +2736,7 @@ class ReleaseModel(BaseModel):
         Raises:
         - ValueError: If the order_by attribute is not valid.
         """
-        if value not in ["id", "name", "username", "created_at", "updated_at"]:
+        if value not in ["created_at", "released_at"]:
             raise ValueError("Invalid order_by")
         return value
 
@@ -2818,6 +2832,8 @@ class RunnerModel(BaseModel):
     - Example 2: Another example of usage.
     """
 
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
     runner_id: str | int | None = None
     description: str | None = None
     active: bool | None = None
@@ -2846,13 +2862,13 @@ class RunnerModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.tag_list:
+        if self.tag_list is not None:
             self.api_parameters["tag_list"] = self.tag_list
-        if self.runner_type:
+        if self.runner_type is not None:
             self.api_parameters["runner_type"] = self.runner_type
-        if self.status:
+        if self.status is not None:
             self.api_parameters["status"] = self.status
-        if self.paused:
+        if self.paused is not None:
             self.api_parameters["paused"] = self.paused
 
     @model_validator(mode="before")
@@ -2946,10 +2962,8 @@ _USER_LIST_PARAM_FIELDS = (
     "created_after",
     "with_custom_attributes",
     "user_id",
-    "max_pages",
     "page",
     "per_page",
-    "total_pages",
 )
 
 
@@ -3046,13 +3060,7 @@ class UserModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        _set_truthy_attrs(self.api_parameters, self, _USER_LIST_PARAM_FIELDS)
-        # NOTE (pre-existing behavior, preserved as-is): this branch's
-        # condition checks self.sudo but writes self.user_id under the
-        # "sudo" key -- not a typo introduced by this refactor, see the
-        # lane report for a proposed fix.
-        if self.sudo:
-            self.api_parameters["sudo"] = self.user_id
+        _set_given_attrs(self.api_parameters, self, _USER_LIST_PARAM_FIELDS)
 
     @field_validator("order_by")
     def validate_order_by(cls, value):
@@ -3140,6 +3148,9 @@ class WikiModel(BaseModel):
     - Example 2: Another example of usage.
     """
 
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     project_id: int | str | None = None
     slug: str | None = None
     content: str | None = None
@@ -3159,11 +3170,11 @@ class WikiModel(BaseModel):
         Build the API parameters
         """
         self.api_parameters = {}
-        if self.with_content:
+        if self.with_content is not None:
             self.api_parameters["with_content"] = self.with_content
-        if self.render_html:
+        if self.render_html is not None:
             self.api_parameters["render_html"] = self.render_html
-        if self.version:
+        if self.version is not None:
             self.api_parameters["version"] = self.version
 
     @model_validator(mode="before")
@@ -3233,6 +3244,9 @@ class WikiModel(BaseModel):
 
 
 class LabelModel(BaseModel):
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     project_id: int | str | None = Field(
         default=None, description="Project ID or full path"
     )
@@ -3259,6 +3273,9 @@ class LabelModel(BaseModel):
 
 
 class MilestoneModel(BaseModel):
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     project_id: int | str | None = Field(
         default=None, description="Project ID or full path"
     )
@@ -3286,6 +3303,9 @@ class MilestoneModel(BaseModel):
 
 
 class SnippetModel(BaseModel):
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     project_id: int | str | None = Field(
         default=None, description="Project ID or full path"
     )
@@ -3313,6 +3333,9 @@ class SnippetModel(BaseModel):
 
 
 class NoteModel(BaseModel):
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     project_id: int | str | None = Field(
         default=None, description="Project ID or full path"
     )
@@ -3370,11 +3393,11 @@ class VulnerabilityModel(BaseModel):
 
     def model_post_init(self, _context):
         self.api_parameters = {}
-        if self.package_manager:
+        if self.package_manager is not None:
             self.api_parameters["package_manager"] = self.package_manager
-        if self.page:
+        if self.page is not None:
             self.api_parameters["page"] = self.page
-        if self.per_page:
+        if self.per_page is not None:
             self.api_parameters["per_page"] = self.per_page
 
     @field_validator("project_id")
@@ -3401,6 +3424,9 @@ class VulnerabilityModel(BaseModel):
 
 
 class EpicModel(BaseModel):
+    page: int | None = Field(description="Pagination page", default=None)
+    per_page: int | None = Field(description="Results per page", default=None)
+    max_pages: int | None = Field(description="Most pages to read", default=None)
     group_id: int | str | None = Field(
         default=None, description="Group ID or full path"
     )

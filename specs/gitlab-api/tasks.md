@@ -45,4 +45,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T039 [US2] CONN-GITLAB-API-R013 Make every operation send its request and return whole lists.
 - [x] T040 [US2] CONN-GITLAB-API-R014 Use the documented addresses and names, and encode path values once.
 - [x] T041 [US2] CONN-GITLAB-API-R015 Send the content of an uploaded package file or attachment.
-- [ ] T042 [US2] CONN-GITLAB-API-R016 Offer only the parameters a tool sends; bound test `tests/test_every_operation.py::test_a_tool_lists_only_what_it_sends` (planned).
+- [x] T042 [US2] CONN-GITLAB-API-R016 Offer only the parameters a tool sends.
+- [x] T043 [US2] CONN-GITLAB-API-R017 Say in the answer that a list goes on.

@@ -31,7 +31,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase, segment
+from gitlab_api.api.api_client_base import GitLabApiBase, given, segment
 
 
 def _file_bytes(content: str, encoding: str) -> bytes:
@@ -49,8 +49,6 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        package_id: int | str | None = None,
         package_type: str | None = None,
         package_name: str | None = None,
         package_version: str | None = None,
@@ -60,9 +58,6 @@ class GitLabApiOther(GitLabApiBase):
         max_pages: int | None = None,
         page: int | None = None,
         per_page: int | None = None,
-        ref: str | None = None,
-        file_name: str | None = None,
-        select: str | None = None,
     ) -> Response:
         """
         Get information about repository packages for a specific project.
@@ -81,8 +76,6 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "package_id": package_id,
                 "package_type": package_type,
                 "package_name": package_name,
                 "package_version": package_version,
@@ -92,9 +85,6 @@ class GitLabApiOther(GitLabApiBase):
                 "max_pages": max_pages,
                 "page": page,
                 "per_page": per_page,
-                "ref": ref,
-                "file_name": file_name,
-                "select": select,
             }.items()
             if v is not None
         }
@@ -107,6 +97,13 @@ class GitLabApiOther(GitLabApiBase):
                 model=package,
                 id_field="project_id",
                 id_value=package.project_id,
+                filters={
+                    "include_versionless": package.include_versionless,
+                    "package_name": package.package_name,
+                    "package_type": package.package_type,
+                    "package_version": package.package_version,
+                    "sort": package.sort,
+                },
             )
             parsed_data = [Package(**item) for item in data]
             return Response(response=response, data=parsed_data)
@@ -117,18 +114,8 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        package_id: int | str | None = None,
-        package_type: str | None = None,
         package_name: str | None = None,
         package_version: str | None = None,
-        include_versionless: bool | None = None,
-        status: str | None = None,
-        sort: str | None = None,
-        max_pages: int | None = None,
-        page: int | None = None,
-        per_page: int | None = None,
-        ref: str | None = None,
         file_name: str | None = None,
         content: str | None = None,
         encoding: str | None = None,
@@ -154,18 +141,8 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "package_id": package_id,
-                "package_type": package_type,
                 "package_name": package_name,
                 "package_version": package_version,
-                "include_versionless": include_versionless,
-                "status": status,
-                "sort": sort,
-                "max_pages": max_pages,
-                "page": page,
-                "per_page": per_page,
-                "ref": ref,
                 "file_name": file_name,
                 "content": content,
                 "encoding": encoding,
@@ -199,20 +176,9 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        package_id: int | str | None = None,
-        package_type: str | None = None,
         package_name: str | None = None,
         package_version: str | None = None,
-        include_versionless: bool | None = None,
-        status: str | None = None,
-        sort: str | None = None,
-        max_pages: int | None = None,
-        page: int | None = None,
-        per_page: int | None = None,
-        ref: str | None = None,
         file_name: str | None = None,
-        select: str | None = None,
     ) -> Response:
         """
         Download a repository package for a specific project.
@@ -231,20 +197,9 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "group_id": group_id,
-                "package_id": package_id,
-                "package_type": package_type,
                 "package_name": package_name,
                 "package_version": package_version,
-                "include_versionless": include_versionless,
-                "status": status,
-                "sort": sort,
-                "max_pages": max_pages,
-                "page": page,
-                "per_page": per_page,
-                "ref": ref,
                 "file_name": file_name,
-                "select": select,
             }.items()
             if v is not None
         }
@@ -271,23 +226,7 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         runner_id: str | int | None = None,
-        description: str | None = None,
-        active: bool | None = None,
-        paused: bool | None = None,
-        tag_list: list[str] | None = None,
-        run_untagged: bool | None = None,
-        locked: bool | None = None,
-        access_level: str | None = None,
-        maintenance_note: str | None = None,
-        info: str | None = None,
         token: str | None = None,
-        project_id: int | str | None = None,
-        group_id: int | str | None = None,
-        maximum_timeout: int | None = None,
-        runner_type: str | None = None,
-        status: str | None = None,
-        all_runners: bool | None = None,
-        max_pages: int | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -307,23 +246,7 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "runner_id": runner_id,
-                "description": description,
-                "active": active,
-                "paused": paused,
-                "tag_list": tag_list,
-                "run_untagged": run_untagged,
-                "locked": locked,
-                "access_level": access_level,
-                "maintenance_note": maintenance_note,
-                "info": info,
                 "token": token,
-                "project_id": project_id,
-                "group_id": group_id,
-                "maximum_timeout": maximum_timeout,
-                "runner_type": runner_type,
-                "status": status,
-                "all_runners": all_runners,
-                "max_pages": max_pages,
                 "data": data,
             }.items()
             if v is not None
@@ -347,16 +270,10 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        slug: str | None = None,
-        content: str | None = None,
-        title: str | None = None,
-        format_type: str | None = None,
         with_content: bool | None = None,
-        render_html: bool | None = None,
-        file: str | None = None,
-        branch: str | None = None,
-        version: str | None = None,
-        data: dict[str, Any] | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+        max_pages: int | None = None,
     ) -> Response:
         """
         Get a list of wiki pages for a project.
@@ -375,16 +292,10 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "slug": slug,
-                "content": content,
-                "title": title,
-                "format_type": format_type,
                 "with_content": with_content,
-                "render_html": render_html,
-                "file": file,
-                "branch": branch,
-                "version": version,
-                "data": data,
+                "page": page,
+                "per_page": per_page,
+                "max_pages": max_pages,
             }.items()
             if v is not None
         }
@@ -408,15 +319,8 @@ class GitLabApiOther(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         slug: str | None = None,
-        content: str | None = None,
-        title: str | None = None,
-        format_type: str | None = None,
-        with_content: bool | None = None,
         render_html: bool | None = None,
-        file: str | None = None,
-        branch: str | None = None,
         version: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get information about a specific wiki page.
@@ -436,15 +340,8 @@ class GitLabApiOther(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "slug": slug,
-                "content": content,
-                "title": title,
-                "format_type": format_type,
-                "with_content": with_content,
                 "render_html": render_html,
-                "file": file,
-                "branch": branch,
                 "version": version,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -455,6 +352,7 @@ class GitLabApiOther(GitLabApiBase):
             response = self._session.get(
                 url=f"{self.url}/projects/{segment(wiki.project_id)}/wikis/{segment(wiki.slug)}",
                 headers=self.headers,
+                params=given(render_html=wiki.render_html, version=wiki.version),
             )
             response.raise_for_status()
             parsed_data = WikiPage(**response.json())
@@ -466,15 +364,9 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        slug: str | None = None,
         content: str | None = None,
         title: str | None = None,
         format_type: str | None = None,
-        with_content: bool | None = None,
-        render_html: bool | None = None,
-        file: str | None = None,
-        branch: str | None = None,
-        version: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -494,15 +386,9 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "slug": slug,
                 "content": content,
                 "title": title,
                 "format_type": format_type,
-                "with_content": with_content,
-                "render_html": render_html,
-                "file": file,
-                "branch": branch,
-                "version": version,
                 "data": data,
             }.items()
             if v is not None
@@ -530,11 +416,6 @@ class GitLabApiOther(GitLabApiBase):
         content: str | None = None,
         title: str | None = None,
         format_type: str | None = None,
-        with_content: bool | None = None,
-        render_html: bool | None = None,
-        file: str | None = None,
-        branch: str | None = None,
-        version: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
@@ -558,11 +439,6 @@ class GitLabApiOther(GitLabApiBase):
                 "content": content,
                 "title": title,
                 "format_type": format_type,
-                "with_content": with_content,
-                "render_html": render_html,
-                "file": file,
-                "branch": branch,
-                "version": version,
                 "data": data,
             }.items()
             if v is not None
@@ -587,15 +463,6 @@ class GitLabApiOther(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         slug: str | None = None,
-        content: str | None = None,
-        title: str | None = None,
-        format_type: str | None = None,
-        with_content: bool | None = None,
-        render_html: bool | None = None,
-        file: str | None = None,
-        branch: str | None = None,
-        version: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete a wiki page for a project.
@@ -615,15 +482,6 @@ class GitLabApiOther(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "slug": slug,
-                "content": content,
-                "title": title,
-                "format_type": format_type,
-                "with_content": with_content,
-                "render_html": render_html,
-                "file": file,
-                "branch": branch,
-                "version": version,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -644,17 +502,10 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        slug: str | None = None,
         content: str | None = None,
-        title: str | None = None,
-        format_type: str | None = None,
-        with_content: bool | None = None,
-        render_html: bool | None = None,
         file: str | None = None,
         encoding: str | None = None,
         branch: str | None = None,
-        version: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Upload an attachment to the wiki of a project.
@@ -676,17 +527,10 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "slug": slug,
                 "content": content,
-                "title": title,
-                "format_type": format_type,
-                "with_content": with_content,
-                "render_html": render_html,
                 "file": file,
                 "encoding": encoding,
                 "branch": branch,
-                "version": version,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -712,7 +556,6 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        snippet_id: int | str | None = None,
         title: str | None = None,
         file_name: str | None = None,
         content: str | None = None,
@@ -726,7 +569,6 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "snippet_id": snippet_id,
                 "title": title,
                 "file_name": file_name,
                 "content": content,
@@ -764,12 +606,9 @@ class GitLabApiOther(GitLabApiBase):
         self,
         *,
         project_id: int | str | None = None,
-        snippet_id: int | str | None = None,
-        title: str | None = None,
-        file_name: str | None = None,
-        content: str | None = None,
-        visibility: str | None = None,
-        data: dict[str, Any] | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+        max_pages: int | None = None,
     ) -> Response:
         """
         Get list of snippets. Can filter by project_id.
@@ -778,12 +617,9 @@ class GitLabApiOther(GitLabApiBase):
             k: v
             for k, v in {
                 "project_id": project_id,
-                "snippet_id": snippet_id,
-                "title": title,
-                "file_name": file_name,
-                "content": content,
-                "visibility": visibility,
-                "data": data,
+                "page": page,
+                "per_page": per_page,
+                "max_pages": max_pages,
             }.items()
             if v is not None
         }
@@ -809,11 +645,6 @@ class GitLabApiOther(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         snippet_id: int | str | None = None,
-        title: str | None = None,
-        file_name: str | None = None,
-        content: str | None = None,
-        visibility: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a specific snippet.
@@ -823,11 +654,6 @@ class GitLabApiOther(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "snippet_id": snippet_id,
-                "title": title,
-                "file_name": file_name,
-                "content": content,
-                "visibility": visibility,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -900,11 +726,6 @@ class GitLabApiOther(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         snippet_id: int | str | None = None,
-        title: str | None = None,
-        file_name: str | None = None,
-        content: str | None = None,
-        visibility: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete a snippet.
@@ -914,11 +735,6 @@ class GitLabApiOther(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "snippet_id": snippet_id,
-                "title": title,
-                "file_name": file_name,
-                "content": content,
-                "visibility": visibility,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -944,7 +760,6 @@ class GitLabApiOther(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         issue_iid: int | str | None = None,
-        note_id: int | str | None = None,
         body: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
@@ -956,7 +771,6 @@ class GitLabApiOther(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "issue_iid": issue_iid,
-                "note_id": note_id,
                 "body": body,
                 "data": data,
             }.items()
@@ -984,9 +798,9 @@ class GitLabApiOther(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         issue_iid: int | str | None = None,
-        note_id: int | str | None = None,
-        body: str | None = None,
-        data: dict[str, Any] | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+        max_pages: int | None = None,
     ) -> Response:
         """
         Get all notes for a specific issue.
@@ -996,9 +810,9 @@ class GitLabApiOther(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "issue_iid": issue_iid,
-                "note_id": note_id,
-                "body": body,
-                "data": data,
+                "page": page,
+                "per_page": per_page,
+                "max_pages": max_pages,
             }.items()
             if v is not None
         }
@@ -1025,8 +839,6 @@ class GitLabApiOther(GitLabApiBase):
         project_id: int | str | None = None,
         issue_iid: int | str | None = None,
         note_id: int | str | None = None,
-        body: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Get a specific note.
@@ -1037,8 +849,6 @@ class GitLabApiOther(GitLabApiBase):
                 "project_id": project_id,
                 "issue_iid": issue_iid,
                 "note_id": note_id,
-                "body": body,
-                "data": data,
             }.items()
             if v is not None
         }
@@ -1109,8 +919,6 @@ class GitLabApiOther(GitLabApiBase):
         project_id: int | str | None = None,
         issue_iid: int | str | None = None,
         note_id: int | str | None = None,
-        body: str | None = None,
-        data: dict[str, Any] | None = None,
     ) -> Response:
         """
         Delete a note.
@@ -1121,8 +929,6 @@ class GitLabApiOther(GitLabApiBase):
                 "project_id": project_id,
                 "issue_iid": issue_iid,
                 "note_id": note_id,
-                "body": body,
-                "data": data,
             }.items()
             if v is not None
         }

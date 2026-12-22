@@ -18,6 +18,7 @@ from tests.operation_probe import (
     call,
     missing_fields,
     operations,
+    unsent_parameters,
 )
 
 SOURCES = sorted((Path(__file__).parent.parent / "gitlab_api" / "api").glob("*.py"))
@@ -38,6 +39,8 @@ ELSEWHERE = {
     "set_merge_request_auto_merge",
     "set_user_state",
 }
+#: Takes the caller's own method, path and body.
+ASIDE = {"api_request"}
 #: One valid value per parameter name that some operation requires.
 VALUES: dict[str, Any] = {
     "project_id": PROJECT,
@@ -92,6 +95,44 @@ EXTRA: dict[str, dict[str, Any]] = {
 
 #: The deletes that GitLab documents with a body; every other one answers 204.
 ANSWERED_DELETES = {"delete_merged_branches", "delete_stopped_environments"}
+
+#: Values of the parameters that accept only named ones, for all operations and
+#: for single ones.
+NAMED: dict[str, Any] = {
+    "page": 2,
+    "per_page": 7,
+    "max_pages": 3,
+    "author_email": "a@example.org",
+    "container_registry_access_level": "private",
+    "encoding": "base64",
+    "line_type": "new",
+    "report_type": "code_coverage",
+    "rule_type": "report_approver",
+    "select": "package_file",
+    "sort": "desc",
+    "state": "opened",
+    "states": "stopped",
+    "two_factor": "enabled",
+    "visibility": "private",
+    "wip": "no",
+}
+NAMED_HERE: dict[str, dict[str, Any]] = {
+    "get_group_runners": {"status": "online"},
+    "get_merge_requests": {"scope": "reviews_for_me"},
+    "get_nested_projects_by_group": {"order_by": "path"},
+    "get_pipeline_jobs": {"scope": ["failed", "skipped"]},
+    "get_project_contributors": {"order_by": "commits"},
+    "get_project_jobs": {"scope": "failed"},
+    "get_project_merge_requests": {"scope": "all"},
+    "get_project_runners": {"status": "online"},
+    "get_projects": {"order_by": "last_activity_at"},
+    "get_releases": {"order_by": "released_at"},
+    "get_repository_packages": {"status": "deprecated"},
+    "get_runner_jobs": {"status": "online"},
+    "get_runners": {"status": "stale"},
+    "get_users": {"order_by": "name"},
+    "post_build_status_to_commit": {"state": "skipped"},
+}
 
 #: Requests of operations that never reached GitLab, or reached a wrong address:
 #: operation -> (arguments, verb, path, body), as the GitLab API documents them.
@@ -213,6 +254,60 @@ def test_the_operation_works_on_every_page(server, api, name) -> None:
     assert pages in ([], [1, 2, 3])
     for _, url, _ in server.requests:
         assert PROJECT not in url
+
+
+# spec: CONN-GITLAB-API-R016
+@pytest.mark.spec("CONN-GITLAB-API-R016")
+@pytest.mark.parametrize("name", sorted(set(operations(Api)) - ELSEWHERE - ASIDE))
+def test_a_tool_lists_only_what_it_sends(server, api, name) -> None:
+    server.pages = 12
+    if name in ANSWERED_DELETES:
+        server.reply = {"message": "202 Accepted"}
+    if name in {"cherry_pick_commit", "revert_commit"}:
+        server.reply = {"dry_run": "success"}
+    if name == "get_commit_discussions":
+        server.row_id = str
+    method = getattr(api, name)
+    given = arguments(method, VALUES | EXTRA.get(name, {}))
+    if name == "delete_runner":
+        del given["runner_id"]  # a runner is named by its id or by its token
+    special = NAMED | NAMED_HERE.get(name, {})
+    assert unsent_parameters(server, method, given, special) == {}
+
+
+# spec: CONN-GITLAB-API-R016
+@pytest.mark.spec("CONN-GITLAB-API-R016")
+def test_a_list_without_a_filter_names_none(server, api) -> None:
+    api.get_projects(max_pages=1)
+    api.get_issues(project_id=PROJECT, state="all", max_pages=1)
+    projects, issues = server.requests
+    assert projects[2]["params"] == {"page": 1, "per_page": 100}
+    assert issues[1].endswith(f"/projects/{ENCODED}/issues")
+    assert issues[2]["params"]["state"] == "all"
+
+
+# spec: CONN-GITLAB-API-R017
+@pytest.mark.spec("CONN-GITLAB-API-R017")
+def test_a_list_that_goes_on_names_its_next_page(server, api) -> None:
+    server.pages = 12
+    assert api.get_projects().next_page == 11
+    assert api.get_projects(page=11).next_page is None
+    assert api.get_projects(page=2, max_pages=3).next_page == 5
+    assert api.get_project(project_id=7).next_page is None
+    assert api.get_projects().model_dump()["next_page"] == 11
+
+
+# spec: CONN-GITLAB-API-R013
+@pytest.mark.spec("CONN-GITLAB-API-R013")
+def test_an_operation_without_its_object_sends_nothing(server, api) -> None:
+    for incomplete in (
+        lambda: api.get_commit(project_id=7),
+        lambda: api.create_commit_comment(project_id=7, note="text"),
+        lambda: api.revert_commit(project_id=7, branch="main"),
+    ):
+        with pytest.raises(MissingParameterError):
+            incomplete()
+    assert not server.requests
 
 
 # spec: CONN-GITLAB-API-R013

@@ -55,8 +55,7 @@ def test_get_nested_projects(client):
     reason=reason,
 )
 def test_get_projects(client):
-    group_id = 6
-    projects = client.get_projects(group_id=group_id, per_page=3)
+    projects = client.get_projects(per_page=3)
     assert len(projects.data) > 0
     assert isinstance(projects.data, list)
 

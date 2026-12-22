@@ -112,6 +112,8 @@ class FakeServer:
                 body = self.reply
             elif page:
                 answer.headers["X-Total-Pages"] = str(self.pages)
+                following = str(page + 1) if page < self.pages else ""
+                answer.headers["X-Next-Page"] = following
                 body = [{"id": self.row_id(page), "name": "zz"}]
             else:
                 body = {"id": 1, "name": "zz"}
@@ -134,3 +136,66 @@ def call(method: Callable[..., Any], given: Mapping[str, Any]) -> tuple[Any, str
         return method(**given), ""
     except Exception as error:
         return None, f"{type(error).__name__}: {error}"[:300]
+
+
+def _candidates(annotation: str) -> list[Any]:
+    """Plain values that fit a parameter's annotation."""
+    found: list[Any] = []
+    if "dict" in annotation:
+        found += [[{"k": "v"}]] if "list" in annotation else [{"k": "v"}]
+    if "list" in annotation:
+        found += [["zz"], [41]]
+    if "bool" in annotation:
+        found += [True, False]
+    if "int" in annotation or "float" in annotation:
+        found += [41]
+    if "str" in annotation:
+        found += ["zz"]
+    return found or ["zz"]
+
+
+def unsent_parameters(
+    server: FakeServer,
+    method: Callable[..., Any],
+    given: Mapping[str, Any],
+    special: Mapping[str, Any],
+) -> dict[str, str]:
+    """The parameters of the bound ``method`` that change nothing in its requests.
+
+    Each one is added alone to ``given``, or left out when it is part of it.
+    ``special`` holds a value for a parameter that accepts only named ones. Every
+    value the operation accepts must show, so a filter that is lost when it is
+    false is reported too. The default of a parameter need not show.
+    """
+
+    def requests_of(arguments_given: Mapping[str, Any]) -> tuple[Any, str]:
+        server.requests.clear()
+        _, error = call(method, arguments_given)
+        return repr(sorted(server.requests, key=repr)), error
+
+    found: dict[str, str] = {}
+    plain, error = requests_of(given)
+    assert not error, error
+    for name, parameter in inspect.signature(method).parameters.items():
+        if name in given:
+            without = {key: value for key, value in given.items() if key != name}
+            sent, error = requests_of(without)
+            if sent == plain and not error:
+                found[name] = "leaving it out changes nothing"
+            continue
+        values = (
+            [special[name]]
+            if name in special
+            else _candidates(str(parameter.annotation))
+        )
+        results = [
+            requests_of({**given, name: value})
+            for value in values
+            if value is not parameter.default
+        ]
+        accepted = [sent for sent, refused in results if not refused]
+        if not accepted:
+            found[name] = f"no value is accepted: {results[0][1]}"
+        elif plain in accepted:
+            found[name] = "it does not reach the request"
+    return found
