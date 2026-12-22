@@ -7,16 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+## [27.4.0] - 2026-12-22
+
+### Breaking
+- `gitlab_publish_repository_package` and `gitlab_upload_wiki_page_attachment` need `content`: text, or base64 with `encoding="base64"`. `branch` of the attachment is optional.
+- `gitlab_get_project_deploy_token`, `gitlab_delete_project_deploy_token`, `gitlab_get_group_deploy_token` and `gitlab_delete_group_deploy_token` need `deploy_token_id`.
+- `gitlab_download_release_asset` needs `project_id` in place of `group_id`.
+- `name` of `gitlab_create_release` and `gitlab_update_release` is a text, not a list.
 - `dry_run` exists only on `gitlab_cherry_pick_commit`, `gitlab_revert_commit` and `gitlab_delete_stopped_environments`, the endpoints for which GitLab documents it. Every other tool refuses the argument, and every tool refuses it inside a free body such as `data`.
+
+### Changed
 - `gitlab_instances_list` also answers `count`.
 - `gitlab_delete_stopped_environments` always sends `dry_run`: the default `true` deletes nothing, `dry_run=false` schedules the deletion.
 - A cherry-pick or revert dry run answers `committed: false` and says that nothing was committed. Cherry-pick and `gitlab_create_commit` send `message`.
 - A list starts at `page`, returns each page once and in order, and fails when one of its pages fails. The lists of a commit are read page by page.
-- `gitlab_publish_repository_package` and `gitlab_upload_wiki_page_attachment` need `content` (text, or base64 with `encoding="base64"`) and send it.
-- The project and group deploy-token tools take `deploy_token_id`. `gitlab_download_release_asset` takes `project_id`.
 
 ### Fixed
+- The package holds only `gitlab_api`.
 - These operations send their request and accept the answer: tags and protected tags, branch protection and code-owner approvals, job runs with variables, deploy tokens, labels, milestones, epics, snippets, notes, approval rules, members, runners, namespaces, wiki lists, commit references, discussions and signatures, pipeline-schedule ownership and release assets.
 - Project paths, branches, tags and labels with a slash or a space are encoded. An empty name, `.` and `..` are refused.
 - A release carries its `name` and a wiki page its `format`.

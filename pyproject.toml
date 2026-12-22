@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gitlab-api"
-version = "27.3.26"
+version = "27.4.0"
 description = "GitLab API + MCP Server"
 readme = "README.md"
 classifiers = [ "Development Status :: 5 - Production/Stable", "License :: OSI Approved :: MIT License", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
@@ -69,6 +69,12 @@ ignore = [ "E402", "E501", "B008",]
 
 [tool.setuptools.packages.find]
 where = [ ".",]
+include = [ "gitlab_api", "gitlab_api.*",]
+
+[[tool.autoversioner.exclude]]
+glob = "gitlab_api/skills/*/SKILL.md"
+contains = "version: "
+reason = "The metadata of a skill carries the skill's own version, not the package's."
 
 [tool.vulture]
 ignore_names = ["request", "config"]
