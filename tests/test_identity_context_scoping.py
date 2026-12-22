@@ -18,14 +18,12 @@ def _setup(monkeypatch, entitled):
         instances,
         "setting",
         lambda key, default=None, cast=None: [
-            {"name": "prod", "url": "https://gl.acme.io", "token": "t1"},
-            {"name": "dev", "url": "https://gl-dev.acme.io", "token": "t2"},
-        ],
+                {"name": "prod", "url": "https://gl.acme.io", "token": "t1"},
+                {"name": "dev", "url": "https://gl-dev.acme.io", "token": "t2"},
+            ],
     )
     monkeypatch.setattr(
-        instances,
-        "_entitled",
-        lambda namespace, names: [n for n in names if n in entitled],
+        instances, "_entitled", lambda namespace, names: [n for n in names if n in entitled]
     )
 
 
