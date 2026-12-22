@@ -74,8 +74,9 @@ def register_misc_tools(mcp: FastMCP):
         from gitlab_api.instances import instance_summaries
         from gitlab_api.tool_effects import GitlabInstanceListView, instance_view
 
+        instances = [instance_view(summary) for summary in instance_summaries()]
         return GitlabInstanceListView(
-            instances=[instance_view(summary) for summary in instance_summaries()]
+            count=len(instances), instances=instances
         ).model_dump()
 
     @mcp.tool(tags={"misc", "multitenant"}, annotations={"readOnlyHint": True})

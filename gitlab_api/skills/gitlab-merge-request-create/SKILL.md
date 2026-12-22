@@ -45,7 +45,7 @@ Branch, commit and open a merge request. Contract steps, in order:
 
 1. `gitlab_cherry_pick_commit`(; optional project_id, commit_hash, branch, dry_run, message, state)
 2. `gitlab_create_branch`(; optional project_id, branch, ref, max_pages, page, per_page)
-3. `gitlab_create_commit`(; optional project_id, commit_hash, branch, dry_run, message, state)
+3. `gitlab_create_commit`(; optional project_id, commit_hash, branch, message, state)
 4. `gitlab_create_merge_request`(; optional approved_by_ids, approver_ids, assignee_id, author_id, author_username, created_after)
 5. `gitlab_get_branch`(; optional project_id, branch, ref, max_pages, page, per_page)
 6. `gitlab_get_branches`(; optional project_id, branch, ref, max_pages, page, per_page)

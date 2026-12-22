@@ -40,6 +40,7 @@ The platform delivers a spec row as a merge request on its own. It reads discuss
 - **FR-004**: Served tool schemas never require a nullable field, GraphQL failures return their redacted message and expected parameters, and every GitLab request has a timeout. Rows: `CONN-GITLAB-API-R005`, `CONN-GITLAB-API-R006`, `CONN-GITLAB-API-R007`.
 - **FR-005**: The connector serves a person's account lifecycle: exact find, a federated password-less ensure, a state switch for offboarding and a bounded membership, each safe to repeat. Rows: `CONN-GITLAB-API-R009`, `CONN-GITLAB-API-R009.1`, `CONN-GITLAB-API-R009.2`, `CONN-GITLAB-API-R009.3`, `CONN-GITLAB-API-R009.4`.
 - **FR-006**: Every served tool carries its declared effect and the configuration reads are closed: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive. Rows: `CONN-GITLAB-API-R010`, `CONN-GITLAB-API-R010.1`, `CONN-GITLAB-API-R010.2`, `CONN-GITLAB-API-R010.3`, `CONN-GITLAB-API-R010.4`.
+- **FR-007**: A dry run changes nothing, and only the tools whose GitLab endpoint documents one offer it. Rows: `CONN-GITLAB-API-R011`.
 
 ## Success Criteria
 
@@ -57,6 +58,10 @@ The platform delivers a spec row as a merge request on its own. It reads discuss
 
 This spec is not new. The search `git grep -n -iE "merge request|discussion|pipeline" -- specs` found this spec and the content spec. This spec owns the connector's served GitLab operations. The merge-request tools extend it as rollup `R004`.
 
+## Overlap check
+
+The search `git grep -n -iE "dry.?run|preview" -- specs` found no other row about a dry run. `CONN-GITLAB-API-R010` owns the effect of each tool and stays as it is; `CONN-GITLAB-API-R011` owns the `dry_run` parameter.
+
 ## Scope and interfaces
 
 The connector ships `gitlab_api/ontology/ingest_sources.json` and the merge-request operation tools. Non-goals: the webhook route and admission (arbora), merge verdicts (the engine), scheduling and storage.
@@ -69,6 +74,7 @@ The connector ships `gitlab_api/ontology/ingest_sources.json` and the merge-requ
 | FR-003 | `CONN-GITLAB-API-R004` | [plan.md](plan.md) | `tests/test_merge_request_served.py::test_served_tools_and_normalizer_round_trip` |
 | FR-005 | `CONN-GITLAB-API-R009`, `CONN-GITLAB-API-R009.1`, `CONN-GITLAB-API-R009.2`, `CONN-GITLAB-API-R009.3`, `CONN-GITLAB-API-R009.4` | [plan.md](plan.md) | `tests/test_person_lifecycle_served.py::test_the_four_lifecycle_tools_are_served_and_repeat_safely` |
 | FR-006 | `CONN-GITLAB-API-R010`, `CONN-GITLAB-API-R010.1`, `CONN-GITLAB-API-R010.2`, `CONN-GITLAB-API-R010.3`, `CONN-GITLAB-API-R010.4` | [plan.md](plan.md) | `tests/test_served_effects.py::test_the_served_surface_table_is_complete` |
+| FR-007 | `CONN-GITLAB-API-R011` | [plan.md](plan.md) | `tests/test_dry_run.py::test_only_documented_endpoints_offer_a_dry_run` |
 
 ## Cross-connector use cases
 

@@ -23,6 +23,7 @@ from gitlab_api.gitlab_response_models import (
     Environment,
     Release,
     Response,
+    StoppedEnvironmentsDeletion,
 )
 
 T = TypeVar("T")
@@ -206,7 +207,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -348,7 +348,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -494,7 +493,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -636,7 +634,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -782,7 +779,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -924,7 +920,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -1070,7 +1065,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -1212,7 +1206,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -1404,7 +1397,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -1546,7 +1538,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -1692,7 +1683,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -1834,7 +1824,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -1979,7 +1968,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
+        dry_run: bool = True,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -1993,13 +1982,17 @@ class GitLabApiEnvironments(GitLabApiBase):
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
-        Delete stopped environments (review apps) for a project.
+        Schedule the stopped review-app environments of a project for deletion.
+
+        ``dry_run`` is always sent. The default ``true`` deletes nothing and
+        lists what would be deleted; ``dry_run=false`` schedules the deletion.
 
         Args:
             **kwargs: Additional parameters for the request (e.g., project_id).
 
         Returns:
-            Response: A wrapper containing the original response (no data for successful deletion).
+            Response: A wrapper containing the original response and the
+            environments GitLab scheduled, or would schedule.
 
         Raises:
             MissingParameterError: If the project_id is missing.
@@ -2121,7 +2114,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -2137,16 +2129,22 @@ class GitLabApiEnvironments(GitLabApiBase):
             if v is not None
         }
         project = ProjectModel(**kwargs)
+        # Row: CONN-GITLAB-API-R011
         if project.project_id is None:
             raise MissingParameterError
         try:
             response = self._session.delete(
                 url=f"{self.url}/projects/{project.project_id}/environments/review_apps",
                 headers=self.headers,
-                params=project.api_parameters,
+                params=project.api_parameters | {"dry_run": str(dry_run).lower()},
             )
             response.raise_for_status()
-            return Response(response=response)
+            return Response(
+                response=response,
+                data=StoppedEnvironmentsDeletion.from_answer(
+                    response.json(), dry_run=dry_run
+                ),
+            )
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
 
@@ -2266,7 +2264,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -2408,7 +2405,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -2601,7 +2597,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -2743,7 +2738,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,
@@ -2889,7 +2883,6 @@ class GitLabApiEnvironments(GitLabApiBase):
         states: str | None = None,
         before: str | None = None,
         limit: int | None = None,
-        dry_run: int | None = None,
         force: bool | None = None,
         pipeline_schedule_id: int | str | None = None,
         cron: str | None = None,
@@ -3031,7 +3024,6 @@ class GitLabApiEnvironments(GitLabApiBase):
                 "states": states,
                 "before": before,
                 "limit": limit,
-                "dry_run": dry_run,
                 "force": force,
                 "pipeline_schedule_id": pipeline_schedule_id,
                 "cron": cron,

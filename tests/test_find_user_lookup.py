@@ -187,9 +187,7 @@ async def test_email_lookup_pages_to_the_end_and_finds_the_last_page(monkeypatch
 
     pages = [call["params"].get("page") for call in fake.lookup_calls]
     assert pages == [None, 7, 9]
-    assert all(
-        call["params"].get("per_page") == 100 for call in fake.lookup_calls
-    )
+    assert all(call["params"].get("per_page") == 100 for call in fake.lookup_calls)
 
 
 # spec: CONN-GITLAB-API-R009.1.3
@@ -221,9 +219,7 @@ async def test_too_broad_lookup_refuses_instead_of_truncating(monkeypatch):
         assert "found" not in str(result.content)
 
     assert len(fake.lookup_calls) == USER_LOOKUP_MAX_PAGES
-    assert all(
-        call["params"].get("per_page") == 100 for call in fake.lookup_calls
-    )
+    assert all(call["params"].get("per_page") == 100 for call in fake.lookup_calls)
 
 
 # spec: CONN-GITLAB-API-R009.1.4
@@ -291,12 +287,8 @@ async def test_identity_lookup_pages_past_the_first_two_results(monkeypatch):
 
     pages = [call["params"].get("page") for call in fake.lookup_calls]
     assert pages == [None, 5]
-    assert all(
-        call["params"].get("provider") == PROVIDER for call in fake.lookup_calls
-    )
+    assert all(call["params"].get("provider") == PROVIDER for call in fake.lookup_calls)
     assert all(
         call["params"].get("extern_uid") == EXTERN_UID for call in fake.lookup_calls
     )
-    assert all(
-        call["params"].get("per_page") == 100 for call in fake.lookup_calls
-    )
+    assert all(call["params"].get("per_page") == 100 for call in fake.lookup_calls)

@@ -40,3 +40,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T034 [US1] CONN-GITLAB-API-R010.2 Enumerate the served surface and align every served annotation to its declaration.
 - [ ] T035 [US1] CONN-GITLAB-API-R010.3 Serve the two instance configuration reads as closed named models.
 - [ ] T036 [US1] CONN-GITLAB-API-R010.4 Declare the hand-written tools' effects and serve their annotations.
+- [x] T037 [US2] CONN-GITLAB-API-R011 Offer a dry run only where GitLab documents one, and always send it.

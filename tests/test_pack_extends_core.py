@@ -6,8 +6,17 @@ from pathlib import Path
 import pytest
 
 ONTOLOGY = Path(__file__).resolve().parents[1] / "gitlab_api" / "ontology"
-CONNECTOR_NAMESPACES = ('https://knuckles-team.github.io/ontology/connector/gitlab#',)
-CORE_TERMS = ('Issue', 'Job', 'MergeRequest', 'Pipeline', 'failureReason', 'pipelineStatus', 'startedAt', 'state')
+CONNECTOR_NAMESPACES = ("https://knuckles-team.github.io/ontology/connector/gitlab#",)
+CORE_TERMS = (
+    "Issue",
+    "Job",
+    "MergeRequest",
+    "Pipeline",
+    "failureReason",
+    "pipelineStatus",
+    "startedAt",
+    "state",
+)
 OLD_BASE = re.compile(r"knuckles\.team/kg|http://knuckles\.team")
 
 
@@ -19,11 +28,17 @@ def _subjects(text: str) -> set[str]:
     """Full IRIs of every statement subject written under a connector namespace."""
     found = set()
     for namespace in CONNECTOR_NAMESPACES:
-        prefixes = re.findall(r"@prefix\s+(\w*):\s*<" + re.escape(namespace) + ">", text)
+        prefixes = re.findall(
+            r"@prefix\s+(\w*):\s*<" + re.escape(namespace) + ">", text
+        )
         for prefix in prefixes:
-            for match in re.finditer(r"^" + re.escape(prefix) + r":([\w-]+)\s", text, re.M):
+            for match in re.finditer(
+                r"^" + re.escape(prefix) + r":([\w-]+)\s", text, re.M
+            ):
                 found.add(namespace + match.group(1))
-        for match in re.finditer(r"^<" + re.escape(namespace) + r"([\w-]+)>", text, re.M):
+        for match in re.finditer(
+            r"^<" + re.escape(namespace) + r"([\w-]+)>", text, re.M
+        ):
             found.add(namespace + match.group(1))
     return found
 

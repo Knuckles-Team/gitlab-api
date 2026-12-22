@@ -32,7 +32,7 @@ PACKAGE = "gitlab_api"
 #: whether a TLS profile and an auth credential are configured — and the
 #: list view carries the views.
 VIEW_FIELDS = {"name", "url", "tls_profile_configured", "auth_configured"}
-LIST_FIELDS = {"instances"}
+LIST_FIELDS = {"count", "instances"}
 
 #: No field of a configuration read is named after a credential.
 CREDENTIAL_WORDS = ("secret", "token", "password", "key", "credential")
@@ -106,6 +106,7 @@ async def test_the_instance_reads_serve_closed_models_that_drop_new_fields(
         )
         assert not listed.is_error, listed
         assert json.loads(listed.content[0].text) == {
+            "count": 1,
             "instances": [
                 {
                     "name": "prod",
@@ -113,7 +114,7 @@ async def test_the_instance_reads_serve_closed_models_that_drop_new_fields(
                     "tls_profile_configured": True,
                     "auth_configured": True,
                 }
-            ]
+            ],
         }
         one = await client.call_tool(
             "gitlab_instances_get", {"name": "prod"}, raise_on_error=False

@@ -38,7 +38,9 @@ def _contracts():
 
 def test_every_declared_gitlab_class_has_a_typed_read_contract() -> None:
     contracts = _contracts()
-    by_class = {contract.class_iri.rsplit("#", 1)[-1]: contract for contract in contracts}
+    by_class = {
+        contract.class_iri.rsplit("#", 1)[-1]: contract for contract in contracts
+    }
 
     assert set(by_class) == set(EXPECTED)
     for class_name, (operation, entity, key_field) in EXPECTED.items():
@@ -62,7 +64,10 @@ def test_every_declared_gitlab_class_has_a_typed_read_contract() -> None:
 def test_gitlab_contracts_do_not_promote_draft_crosswalks() -> None:
     contracts = _contracts()
 
-    assert all(contract.class_iri.startswith((CONNECTOR_NS, KG, SWARM)) for contract in contracts)
+    assert all(
+        contract.class_iri.startswith((CONNECTOR_NS, KG, SWARM))
+        for contract in contracts
+    )
     assert all(
         contract.class_iri not in {KG + "Incident", KG + "SoftwareProject"}
         for contract in contracts
@@ -75,8 +80,13 @@ def test_gitlab_contract_artifact_is_packaged_under_ontology() -> None:
 
 
 def test_gitlab_contract_bindings_use_declared_fields() -> None:
-    contracts = {contract.class_iri.rsplit("#", 1)[-1]: contract for contract in _contracts()}
+    contracts = {
+        contract.class_iri.rsplit("#", 1)[-1]: contract for contract in _contracts()
+    }
 
     assert (CONNECTOR_NS + "webUrl", "web_url") in contracts["Project"].predicates
-    assert ("https://knuckles-team.github.io/ontology/core#pipelineStatus", "status") in contracts["Pipeline"].predicates
+    assert (
+        "https://knuckles-team.github.io/ontology/core#pipelineStatus",
+        "status",
+    ) in contracts["Pipeline"].predicates
     assert (CONNECTOR_NS + "sha", "sha") in contracts["Commit"].predicates

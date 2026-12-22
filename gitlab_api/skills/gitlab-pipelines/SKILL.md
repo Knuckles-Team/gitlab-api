@@ -43,7 +43,7 @@ Typed gitlab_* tools take project_id (id or URL-encoded path) explicitly; resolv
 
 Read pipelines, jobs and job logs for a project. Contract steps, in order:
 
-1. `gitlab_get_commit_statuses`(; optional project_id, commit_hash, branch, dry_run, message, state)
+1. `gitlab_get_commit_statuses`(; optional project_id, commit_hash, branch, message, state)
 2. `gitlab_get_pipeline`(; optional project_id, total_pages, max_pages, per_page, page, status)
 3. `gitlab_get_pipeline_jobs`(; optional project_id, pipeline_id, job_id, scope, total_pages, max_pages)
 4. `gitlab_get_pipelines`(; optional project_id, total_pages, max_pages, per_page, page, status)
@@ -62,7 +62,7 @@ Run, retry, cancel and erase pipelines and jobs and post build status. Contract 
 3. `gitlab_graphql_ops_cancel_pipeline`(project_id, pipeline_id)
 4. `gitlab_graphql_ops_create_pipeline`(project_id, ref; optional variables)
 5. `gitlab_graphql_ops_retry_pipeline`(project_id, pipeline_id)
-6. `gitlab_post_build_status_to_commit`(; optional project_id, commit_hash, branch, dry_run, message, state)
+6. `gitlab_post_build_status_to_commit`(; optional project_id, commit_hash, branch, message, state)
 7. `gitlab_retry_project_job`(; optional project_id, pipeline_id, job_id, scope, total_pages, max_pages)
 8. `gitlab_run_pipeline`(; optional project_id, total_pages, max_pages, per_page, page, status)
 9. `gitlab_run_project_job`(; optional project_id, pipeline_id, job_id, scope, total_pages, max_pages)
