@@ -13,6 +13,8 @@ from scion_sdk.exceptions import (
     RefusalError,
 )
 
+from gitlab_api.dry_run import message as message_for
+from gitlab_api.dry_run import misplaced
 from gitlab_api.gitlab_input_models import (
     BranchModel,
     CommitModel,
@@ -41,6 +43,8 @@ def _commit_change_body(
     data: dict[str, Any] | None, *, dry_run: bool, **fields: Any
 ) -> dict[str, Any]:
     """The documented body of a cherry-pick or revert; ``dry_run`` always sent."""
+    for where in misplaced(data or {}, "data"):
+        raise ParameterError(message_for(where, offered=True))
     body = data or {k: v for k, v in fields.items() if v is not None}
     # Row: CONN-GITLAB-API-R011
     return body | {"dry_run": dry_run}
@@ -799,10 +803,11 @@ class GitLabApiRepositories(GitLabApiBase):
         per_page: int | None = None,
     ) -> Response:
         """
-        Create a new commit.
+        Create a commit from ``actions`` on ``branch`` with ``message``.
 
         Args:
-            **kwargs: Additional parameters for the request.
+            data: The whole body in GitLab's own names, in place of the
+                parameters. ``message`` still fills a missing ``commit_message``.
 
         Returns:
             Response: A wrapper containing the original response and a Commit model.
@@ -855,11 +860,13 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         commit = CommitModel(**kwargs)
+        # Row: CONN-GITLAB-API-R012
+        body = ({"commit_message": message} if message else {}) | (commit.data or {})
         try:
             response = self._session.post(
                 url=f"{self.url}/projects/{commit.project_id}/repository/commits",
                 headers=self.headers,
-                json=commit.data,
+                json=body,
             )
             response.raise_for_status()
             parsed_data = Commit(**response.json())

@@ -8,10 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- `dry_run` exists only on `gitlab_cherry_pick_commit`, `gitlab_revert_commit` and `gitlab_delete_stopped_environments`, the endpoints for which GitLab documents it. Every other tool refuses the argument.
+- `dry_run` exists only on `gitlab_cherry_pick_commit`, `gitlab_revert_commit` and `gitlab_delete_stopped_environments`, the endpoints for which GitLab documents it. Every other tool refuses the argument, and every tool refuses it inside a free body such as `data`.
 - `gitlab_instances_list` also answers `count`.
 - `gitlab_delete_stopped_environments` always sends `dry_run`: the default `true` deletes nothing, `dry_run=false` schedules the deletion.
-- A cherry-pick or revert dry run answers `committed: false` and says that nothing was committed. Cherry-pick sends `message`.
+- A cherry-pick or revert dry run answers `committed: false` and says that nothing was committed. Cherry-pick and `gitlab_create_commit` send `message`.
 
 ## [27.3.26] - 2026-12-03
 

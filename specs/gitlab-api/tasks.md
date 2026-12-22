@@ -41,3 +41,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T035 [US1] CONN-GITLAB-API-R010.3 Serve the two instance configuration reads as closed named models.
 - [ ] T036 [US1] CONN-GITLAB-API-R010.4 Declare the hand-written tools' effects and serve their annotations.
 - [x] T037 [US2] CONN-GITLAB-API-R011 Offer a dry run only where GitLab documents one, and always send it.
+- [x] T038 [US2] CONN-GITLAB-API-R012 Send the message of a created commit.

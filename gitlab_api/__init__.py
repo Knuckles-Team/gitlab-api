@@ -5,6 +5,7 @@ from scion_sdk.scm import register_scm_normalizer
 
 from gitlab_api.api_client import Api
 from gitlab_api.auth import get_client
+from gitlab_api.dry_run import register_dry_run_placement
 from gitlab_api.scm_events import GitlabEventNormalizer
 
 # Importing the effect module runs the one declaration mechanism (R010):
@@ -49,5 +50,6 @@ connector = Connector(
         # annotation and output schema its declaration names, failing closed
         # on a tool no declaration names.
         register_effect_alignment,
+        register_dry_run_placement,
     ),
 )
