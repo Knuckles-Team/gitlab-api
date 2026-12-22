@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.5.0] - 2026-12-22
+
 ### Breaking
 - A tool lists only the parameters that reach GitLab. About 4,300 entries without a documented effect on their tool's endpoint are gone, and a call that still passes one is refused. For example, `gitlab_get_projects` no longer takes `group_id`; `gitlab_get_group_projects` lists the projects of a group.
 - `gitlab_get_group_vulnerabilities` is removed: GitLab documents no such endpoint. `gitlab_get_project_vulnerabilities` lists those of a project.

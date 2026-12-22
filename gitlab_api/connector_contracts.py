@@ -22,7 +22,7 @@ CONTRACTS: tuple[ToolUseContract, ...] = (
         steps=(
             ToolStep(
                 "gitlab_api_request",
-                params=(),
+                params=("method", "endpoint"),
                 result=("result",),
                 refusals=(
                     Refusal(
