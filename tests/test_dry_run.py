@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import json
+import secrets
 from typing import Any
 
 import pytest
 import requests
 from fastmcp import Client
 from scion_sdk.connector import build_server
+from scion_sdk.exceptions import ParameterError
 from scion_sdk.mcp.call_context import APPROVAL_META_KEY
+
+from gitlab_api.api_client import Api
 
 COMMIT = {"project_id": 7, "commit_hash": "abc123", "branch": "main"}
 
@@ -136,15 +140,94 @@ async def test_a_commit_dry_run_says_nothing_was_committed(monkeypatch, tool):
     assert made["id"] == "def456"
 
 
+def _takes_a_map(schema: dict[str, Any]) -> bool:
+    return '"object"' in json.dumps(schema)
+
+
+def _bodies(name: str, schema: dict[str, Any]) -> list[Any]:
+    """Free bodies that hold a dry-run key, in the shape ``name`` takes."""
+    if name == "params_json":
+        return ['{"dry_run": true}', '{"data": {"dryRun": false}}']
+    inner = [{key: value} for key in ("dry_run", "dryRun") for value in (True, False)]
+    inner += [{"dry_run": "true"}, {"options": {"dry_run": None}}]
+    if '"array"' in json.dumps(schema):
+        return [[item] for item in inner]
+    return [*inner, json.dumps(inner[0])]
+
+
 # spec: CONN-GITLAB-API-R011
 @pytest.mark.spec("CONN-GITLAB-API-R011")
-async def test_an_explicit_body_keeps_the_dry_run(monkeypatch):
+async def test_a_dry_run_in_a_free_body_is_refused_by_every_tool(monkeypatch):
+    recorder = Recorder(monkeypatch)
+    _, mcp = build_server("gitlab_api", command_args=[])
+    checked: set[tuple[str, str]] = set()
+    async with Client(mcp) as client:
+        for tool in await client.list_tools():
+            for name, schema in tool.input_schema["properties"].items():
+                free = name == "params_json" or _takes_a_map(schema)
+                if not free or name == "variables":
+                    continue
+                advice = "Pass the dry_run" if tool.name in DOCUMENTED else "no dry run"
+                for body in _bodies(name, schema):
+                    with pytest.raises(Exception, match=f"MISPLACED.*{advice}"):
+                        await client.call_tool(
+                            tool.name,
+                            {name: body, "confirm": True},
+                            meta={APPROVAL_META_KEY: "test"},
+                        )
+                checked.add((tool.name, name))
+    assert len({tool for tool, name in checked if name == "data"}) > 100
+    assert ("gitlab_api_request", "json") in checked
+    assert recorder.requests == []
+
+
+# spec: CONN-GITLAB-API-R011
+@pytest.mark.spec("CONN-GITLAB-API-R011")
+def test_the_client_refuses_a_dry_run_in_the_body(monkeypatch):
+    recorder = Recorder(monkeypatch)
+    api = Api(url="https://gitlab.example.org", token=secrets.token_hex())
+    recorder.requests.clear()
+    for change in (api.cherry_pick_commit, api.revert_commit):
+        with pytest.raises(ParameterError, match="MISPLACED"):
+            change(**COMMIT, data={"branch": "main", "dry_run": True})
+    assert recorder.writes == []
+
+
+# spec: CONN-GITLAB-API-R011
+@pytest.mark.spec("CONN-GITLAB-API-R011")
+async def test_a_caller_may_name_a_variable_dry_run(monkeypatch):
     recorder = Recorder(monkeypatch)
     await _call(
-        "gitlab_cherry_pick_commit",
-        COMMIT | {"data": {"branch": "main", "dry_run": False}, "dry_run": True},
+        "gitlab_run_pipeline",
+        {
+            "project_id": 7,
+            "ref": "main",
+            "variables": {"dry_run": "true"},
+            "confirm": True,
+        },
+        raise_on_error=False,
     )
-    assert recorder.writes[0][2]["json"] == {"branch": "main", "dry_run": True}
+    assert len(recorder.writes) == 1
+
+
+# spec: CONN-GITLAB-API-R012
+@pytest.mark.spec("CONN-GITLAB-API-R012")
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"branch": "main", "message": "why", "actions": [{"action": "create"}]},
+        {"message": "why", "data": {"branch": "main"}},
+        {"message": "x", "data": {"branch": "main", "commit_message": "why"}},
+    ],
+)
+async def test_a_commit_carries_its_message(monkeypatch, arguments):
+    recorder = Recorder(monkeypatch)
+    await _call(
+        "gitlab_create_commit", {"project_id": 7, "confirm": True} | arguments
+    )
+    body = recorder.writes[0][2]["json"]
+    assert (body["branch"], body["commit_message"]) == ("main", "why")
+    assert body.get("actions") == arguments.get("actions")
 
 
 # spec: CONN-GITLAB-API-R011
