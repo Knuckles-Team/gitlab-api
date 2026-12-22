@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The package holds only `gitlab_api`.
 - These operations send their request and accept the answer: tags and protected tags, branch protection and code-owner approvals, job runs with variables, deploy tokens, labels, milestones, epics, snippets, notes, approval rules, members, runners, namespaces, wiki lists, commit references, discussions and signatures, pipeline-schedule ownership and release assets.
 - Project paths, branches, tags and labels with a slash or a space are encoded. An empty name, `.` and `..` are refused.
+- `gitlab_delete_branch` reports a deleted branch as deleted; GitLab answers without a body.
 - A release carries its `name` and a wiki page its `format`.
 
 ## [27.3.26] - 2026-12-03

@@ -90,6 +90,9 @@ EXTRA: dict[str, dict[str, Any]] = {
     "upload_wiki_page_attachment": {"file": "a.txt"},
 }
 
+#: The deletes that GitLab documents with a body; every other one answers 204.
+ANSWERED_DELETES = {"delete_merged_branches", "delete_stopped_environments"}
+
 #: Requests of operations that never reached GitLab, or reached a wrong address:
 #: operation -> (arguments, verb, path, body), as the GitLab API documents them.
 DOCUMENTED: dict[str, tuple[dict[str, Any], str, str, Any]] = {
@@ -197,6 +200,8 @@ def test_the_input_models_hold_every_field_the_code_uses() -> None:
 @pytest.mark.parametrize("name", sorted(set(operations(Api)) - ELSEWHERE))
 def test_the_operation_works_on_every_page(server, api, name) -> None:
     method = getattr(api, name)
+    if name in ANSWERED_DELETES:
+        server.reply = {"message": "202 Accepted"}
     if name == "get_commit_discussions":
         server.row_id = str  # the only list whose ids are text
     _, error = call(method, arguments(method, VALUES | EXTRA.get(name, {})))
