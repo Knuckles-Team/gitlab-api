@@ -81,7 +81,7 @@ def arguments(method: Callable[..., Any], values: Mapping[str, Any]) -> dict[str
 
 
 class FakeServer:
-    """Answers every request with one object, or with a row per page of a list."""
+    """Answers with one object, a row per page of a list, or nothing to a delete."""
 
     def __init__(self, monkeypatch: Any, *, pages: int = 3) -> None:
         self.pages = pages
@@ -116,6 +116,8 @@ class FakeServer:
             else:
                 body = {"id": 1, "name": "zz"}
             answer._content = json.dumps(body).encode()
+            if verb == "DELETE" and self.reply is None:
+                answer.status_code, answer._content = 204, b""
             return answer
 
         return send

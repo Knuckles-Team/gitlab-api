@@ -261,8 +261,7 @@ class GitLabApiRepositories(GitLabApiBase):
                 headers=self.headers,
             )
             response.raise_for_status()
-            parsed_data = Branch(**response.json())
-            return Response(response=response, data=parsed_data)
+            return Response(response=response, data=None)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
 
