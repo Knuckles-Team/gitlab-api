@@ -42,6 +42,7 @@ The platform delivers a spec row as a merge request on its own. It reads discuss
 - **FR-006**: Every served tool carries its declared effect and the configuration reads are closed: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive. Rows: `CONN-GITLAB-API-R010`, `CONN-GITLAB-API-R010.1`, `CONN-GITLAB-API-R010.2`, `CONN-GITLAB-API-R010.3`, `CONN-GITLAB-API-R010.4`.
 - **FR-007**: A dry run changes nothing, and only the tools whose GitLab endpoint documents one offer it; asked for anywhere else, it is refused. Rows: `CONN-GITLAB-API-R011`.
 - **FR-008**: A created commit carries the message its caller gave. Rows: `CONN-GITLAB-API-R012`.
+- **FR-009**: Every operation sends the documented request, accepts the documented reply, and returns whole lists or an error; an uploaded file holds its content; a tool offers only parameters it sends. Rows: `CONN-GITLAB-API-R013`, `CONN-GITLAB-API-R014`, `CONN-GITLAB-API-R015`, `CONN-GITLAB-API-R016`.
 
 ## Success Criteria
 
@@ -63,6 +64,8 @@ This spec is not new. The search `git grep -n -iE "merge request|discussion|pipe
 
 The search `git grep -n -iE "dry.?run|preview" -- specs` found no other row about a dry run. `CONN-GITLAB-API-R010` owns the effect of each tool and stays as it is; `CONN-GITLAB-API-R011` owns the `dry_run` parameter. No row covers the commit body, so `CONN-GITLAB-API-R012` is new.
 
+The search `git grep -n -iE "page|encod|upload|parameter" -- specs` found `CONN-GITLAB-API-CONNECTOR-CONTENT-R006`, which owns the paging fields of the models and stays as it is, and the planned surface rows of the content spec, which add operations. How the existing operations read lists, address objects and upload files had no row, so `CONN-GITLAB-API-R013` to `CONN-GITLAB-API-R016` are new.
+
 ## Scope and interfaces
 
 The connector ships `gitlab_api/ontology/ingest_sources.json` and the merge-request operation tools. Non-goals: the webhook route and admission (arbora), merge verdicts (the engine), scheduling and storage.
@@ -77,6 +80,7 @@ The connector ships `gitlab_api/ontology/ingest_sources.json` and the merge-requ
 | FR-006 | `CONN-GITLAB-API-R010`, `CONN-GITLAB-API-R010.1`, `CONN-GITLAB-API-R010.2`, `CONN-GITLAB-API-R010.3`, `CONN-GITLAB-API-R010.4` | [plan.md](plan.md) | `tests/test_served_effects.py::test_the_served_surface_table_is_complete` |
 | FR-007 | `CONN-GITLAB-API-R011` | [plan.md](plan.md) | `tests/test_dry_run.py::test_only_documented_endpoints_offer_a_dry_run` |
 | FR-008 | `CONN-GITLAB-API-R012` | [plan.md](plan.md) | `tests/test_dry_run.py::test_a_commit_carries_its_message` |
+| FR-009 | `CONN-GITLAB-API-R013`, `CONN-GITLAB-API-R014`, `CONN-GITLAB-API-R015`, `CONN-GITLAB-API-R016` | [plan.md](plan.md) | `tests/test_every_operation.py::test_the_operation_works_on_every_page` |
 
 ## Cross-connector use cases
 

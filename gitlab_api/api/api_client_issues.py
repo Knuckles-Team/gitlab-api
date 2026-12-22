@@ -28,7 +28,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
 
 
 class GitLabApiIssues(GitLabApiBase):
@@ -80,7 +80,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{issue.project_id}/issues",
+                url=f"{self.url}/projects/{segment(issue.project_id)}/issues",
                 json=issue.data,
                 headers=self.headers,
             )
@@ -134,7 +134,7 @@ class GitLabApiIssues(GitLabApiBase):
         issue = IssueModel(**kwargs)
         try:
             endpoint = (
-                f"/projects/{issue.project_id}/issues"
+                f"/projects/{segment(issue.project_id)}/issues"
                 if issue.project_id
                 else "/issues"
             )
@@ -206,7 +206,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing required parameter: group_id")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{issue.group_id}/issues",
+                endpoint=f"/groups/{segment(issue.group_id)}/issues",
                 model=issue,
                 id_field=None,
                 id_value=None,
@@ -264,7 +264,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{issue.project_id}/issues/{issue.issue_iid}",
+                url=f"{self.url}/projects/{segment(issue.project_id)}/issues/{segment(issue.issue_iid)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -321,7 +321,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{issue.project_id}/issues/{issue.issue_iid}",
+                url=f"{self.url}/projects/{segment(issue.project_id)}/issues/{segment(issue.issue_iid)}",
                 json=issue.data,
                 headers=self.headers,
             )
@@ -379,7 +379,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{issue.project_id}/issues/{issue.issue_iid}",
+                url=f"{self.url}/projects/{segment(issue.project_id)}/issues/{segment(issue.issue_iid)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -419,7 +419,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{label.project_id}/labels",
+                url=f"{self.url}/projects/{segment(label.project_id)}/labels",
                 json=label.data,
                 headers=self.headers,
             )
@@ -459,7 +459,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing project_id")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{label.project_id}/labels",
+                endpoint=f"/projects/{segment(label.project_id)}/labels",
                 model=label,
                 id_field=None,
                 id_value=None,
@@ -498,13 +498,12 @@ class GitLabApiIssues(GitLabApiBase):
         if label.project_id is None or label.name is None:
             raise MissingParameterError("Missing project_id or name")
         try:
-            response = self.get_labels(**kwargs)
-            if response.data is None:
-                raise ValueError("Label not found")
-            matched = [lbl for lbl in response.data if lbl.name == label.name]
-            if not matched:
-                raise ValueError("Label not found")
-            return Response(response=response.response, data=matched[0])
+            response = self._session.get(
+                url=f"{self.url}/projects/{segment(label.project_id)}/labels/{segment(label.name)}",
+                headers=self.headers,
+            )
+            response.raise_for_status()
+            return Response(response=response, data=Label(**response.json()))
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
 
@@ -538,7 +537,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing required parameters: project_id, name")
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{label.project_id}/labels",
+                url=f"{self.url}/projects/{segment(label.project_id)}/labels/{segment(label.name)}",
                 json=label.data,
                 headers=self.headers,
             )
@@ -578,8 +577,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing required parameters: project_id, name")
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{label.project_id}/labels",
-                json=label.data,
+                url=f"{self.url}/projects/{segment(label.project_id)}/labels/{segment(label.name)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -619,7 +617,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{milestone.project_id}/milestones",
+                url=f"{self.url}/projects/{segment(milestone.project_id)}/milestones",
                 json=milestone.data,
                 headers=self.headers,
             )
@@ -659,7 +657,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing project_id")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{milestone.project_id}/milestones",
+                endpoint=f"/projects/{segment(milestone.project_id)}/milestones",
                 model=milestone,
                 id_field=None,
                 id_value=None,
@@ -699,7 +697,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing project_id or milestone_id")
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{milestone.project_id}/milestones/{milestone.milestone_id}",
+                url=f"{self.url}/projects/{segment(milestone.project_id)}/milestones/{segment(milestone.milestone_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -740,7 +738,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{milestone.project_id}/milestones/{milestone.milestone_id}",
+                url=f"{self.url}/projects/{segment(milestone.project_id)}/milestones/{segment(milestone.milestone_id)}",
                 json=milestone.data,
                 headers=self.headers,
             )
@@ -782,7 +780,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{milestone.project_id}/milestones/{milestone.milestone_id}",
+                url=f"{self.url}/projects/{segment(milestone.project_id)}/milestones/{segment(milestone.milestone_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -820,7 +818,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing required parameters: group_id, title")
         try:
             response = self._session.post(
-                url=f"{self.url}/groups/{epic.group_id}/epics",
+                url=f"{self.url}/groups/{segment(epic.group_id)}/epics",
                 json=epic.data,
                 headers=self.headers,
             )
@@ -860,7 +858,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing group_id")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{epic.group_id}/epics",
+                endpoint=f"/groups/{segment(epic.group_id)}/epics",
                 model=epic,
                 id_field=None,
                 id_value=None,
@@ -900,7 +898,7 @@ class GitLabApiIssues(GitLabApiBase):
             raise MissingParameterError("Missing group_id or epic_iid")
         try:
             response = self._session.get(
-                url=f"{self.url}/groups/{epic.group_id}/epics/{epic.epic_iid}",
+                url=f"{self.url}/groups/{segment(epic.group_id)}/epics/{segment(epic.epic_iid)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -941,7 +939,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.put(
-                url=f"{self.url}/groups/{epic.group_id}/epics/{epic.epic_iid}",
+                url=f"{self.url}/groups/{segment(epic.group_id)}/epics/{segment(epic.epic_iid)}",
                 json=epic.data,
                 headers=self.headers,
             )
@@ -983,7 +981,7 @@ class GitLabApiIssues(GitLabApiBase):
             )
         try:
             response = self._session.delete(
-                url=f"{self.url}/groups/{epic.group_id}/epics/{epic.epic_iid}",
+                url=f"{self.url}/groups/{segment(epic.group_id)}/epics/{segment(epic.epic_iid)}",
                 headers=self.headers,
             )
             response.raise_for_status()

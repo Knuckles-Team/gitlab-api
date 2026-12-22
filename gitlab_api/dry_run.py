@@ -19,7 +19,7 @@ PARAMETER = "dry_run"
 _PARAMS_JSON = "params_json"
 #: The keys of these maps are names the caller chose (CI and GraphQL variables),
 #: not options of the request.
-_CALLER_NAMES = frozenset({"variables"})
+_CALLER_NAMES = frozenset({"variables", "job_variable_attributes"})
 
 
 def is_dry_run_key(key: Any) -> bool:

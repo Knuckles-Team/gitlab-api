@@ -138,7 +138,7 @@ Create, read, change and delete releases and their assets and packages. Contract
 1. `gitlab_create_release`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
 2. `gitlab_create_release_evidence`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
 3. `gitlab_delete_release`(; optional project_id, group_id, order_by, sort, simple, include_html_description) (destructive: pass confirm=true only after the person agrees)
-4. `gitlab_download_release_asset`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
+4. `gitlab_download_release_asset`(; optional project_id, tag_name, direct_asset_path)
 5. `gitlab_download_repository_package`(; optional project_id, group_id, package_id, package_type, package_name, package_version)
 6. `gitlab_get_group_releases`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
 7. `gitlab_get_latest_release`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
@@ -147,7 +147,7 @@ Create, read, change and delete releases and their assets and packages. Contract
 10. `gitlab_get_release_by_tag`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
 11. `gitlab_get_releases`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
 12. `gitlab_get_repository_packages`(; optional project_id, group_id, package_id, package_type, package_name, package_version)
-13. `gitlab_publish_repository_package`(; optional project_id, group_id, package_id, package_type, package_name, package_version)
+13. `gitlab_publish_repository_package`(; optional project_id, package_name, package_version, file_name, content, encoding)
 14. `gitlab_update_release`(; optional project_id, group_id, order_by, sort, simple, include_html_description)
 
 ### manage-deploy-tokens
@@ -156,12 +156,12 @@ Create, read and delete deploy tokens. Contract steps, in order:
 
 1. `gitlab_create_group_deploy_token`(; optional project_id, group_id, token, name, expires_at, username)
 2. `gitlab_create_project_deploy_token`(; optional project_id, group_id, token, name, expires_at, username)
-3. `gitlab_delete_group_deploy_token`(; optional project_id, group_id, token, name, expires_at, username) (destructive: pass confirm=true only after the person agrees)
-4. `gitlab_delete_project_deploy_token`(; optional project_id, group_id, token, name, expires_at, username) (destructive: pass confirm=true only after the person agrees)
+3. `gitlab_delete_group_deploy_token`(; optional group_id, deploy_token_id) (destructive: pass confirm=true only after the person agrees)
+4. `gitlab_delete_project_deploy_token`(; optional project_id, deploy_token_id) (destructive: pass confirm=true only after the person agrees)
 5. `gitlab_get_deploy_tokens`(; optional project_id, group_id, token, name, expires_at, username)
-6. `gitlab_get_group_deploy_token`(; optional project_id, group_id, token, name, expires_at, username)
+6. `gitlab_get_group_deploy_token`(; optional group_id, deploy_token_id)
 7. `gitlab_get_group_deploy_tokens`(; optional project_id, group_id, token, name, expires_at, username)
-8. `gitlab_get_project_deploy_token`(; optional project_id, group_id, token, name, expires_at, username)
+8. `gitlab_get_project_deploy_token`(; optional project_id, deploy_token_id)
 9. `gitlab_get_project_deploy_tokens`(; optional project_id, group_id, token, name, expires_at, username)
 
 ### manage-wikis-and-snippets
@@ -178,7 +178,7 @@ Read and edit wiki pages and snippets. Contract steps, in order:
 8. `gitlab_get_wiki_page`(; optional project_id, slug, content, title, format_type, with_content)
 9. `gitlab_update_snippet`(; optional project_id, snippet_id, title, file_name, content, visibility)
 10. `gitlab_update_wiki_page`(; optional project_id, slug, content, title, format_type, with_content)
-11. `gitlab_upload_wiki_page_attachment`(; optional project_id, slug, content, title, format_type, with_content)
+11. `gitlab_upload_wiki_page_attachment`(; optional project_id, file, content, encoding, branch)
 
 ### administer-users
 

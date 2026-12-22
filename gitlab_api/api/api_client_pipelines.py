@@ -29,7 +29,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
 
 
 class GitLabApiPipelines(GitLabApiBase):
@@ -81,7 +81,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{job.project_id}/pipelines/{job.pipeline_id}/jobs",
+                endpoint=f"/projects/{segment(job.project_id)}/pipelines/{segment(job.pipeline_id)}/jobs",
                 model=job,
                 id_field="project_id",
                 id_value=job.project_id,
@@ -139,7 +139,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{pipeline.project_id}/pipelines",
+                endpoint=f"/projects/{segment(pipeline.project_id)}/pipelines",
                 model=pipeline,
                 id_field="project_id",
                 id_value=pipeline.project_id,
@@ -197,7 +197,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{pipeline.project_id}/pipelines/{pipeline.pipeline_id}",
+                url=f"{self.url}/projects/{segment(pipeline.project_id)}/pipelines/{segment(pipeline.pipeline_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -254,7 +254,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{pipeline.project_id}/pipeline",
+                url=f"{self.url}/projects/{segment(pipeline.project_id)}/pipeline",
                 headers=self.headers,
                 json=pipeline.data,
             )
@@ -588,7 +588,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -873,7 +873,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}/pipelines",
+                endpoint=f"/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}/pipelines",
                 model=project,
                 id_field="project_id",
                 id_value=project.project_id,
@@ -1159,7 +1159,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules",
                 json=project.data,
                 headers=self.headers,
             )
@@ -1445,7 +1445,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}",
                 json=project.data,
                 headers=self.headers,
             )
@@ -1492,8 +1492,8 @@ class GitLabApiPipelines(GitLabApiBase):
         if project.project_id is None or project.pipeline_schedule_id is None:
             raise MissingParameterError
         try:
-            response = self._session.put(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}/take_ownership",
+            response = self._session.post(
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}/take_ownership",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1540,7 +1540,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1586,7 +1586,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}/play",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}/play",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1870,7 +1870,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}/variables",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}/variables",
                 json=project.data,
                 headers=self.headers,
             )
@@ -1924,7 +1924,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{project.project_id}/pipeline_schedules/{project.pipeline_schedule_id}/variables/{project.key}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/pipeline_schedules/{segment(project.pipeline_schedule_id)}/variables/{segment(project.key)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2071,7 +2071,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/runners/{runner.runner_id}",
+                url=f"{self.url}/runners/{segment(runner.runner_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2146,7 +2146,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/runners/{runner.runner_id}",
+                url=f"{self.url}/runners/{segment(runner.runner_id)}",
                 headers=self.headers,
                 json=runner.data,
             )
@@ -2222,7 +2222,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/runners/{runner.runner_id}",
+                url=f"{self.url}/runners/{segment(runner.runner_id)}",
                 headers=self.headers,
                 json=runner.data,
             )
@@ -2298,7 +2298,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/runners/{runner.runner_id}/jobs",
+                endpoint=f"/runners/{segment(runner.runner_id)}/jobs",
                 model=runner,
                 id_field="runner_id",
                 id_value=runner.runner_id,
@@ -2374,7 +2374,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{runner.group_id}/runners",
+                endpoint=f"/groups/{segment(runner.group_id)}/runners",
                 model=runner,
                 id_field="group_id",
                 id_value=runner.group_id,
@@ -2527,7 +2527,7 @@ class GitLabApiPipelines(GitLabApiBase):
         try:
             if runner.runner_id:
                 response = self._session.delete(
-                    url=f"{self.url}/runners/{runner.runner_id}",
+                    url=f"{self.url}/runners/{segment(runner.runner_id)}",
                     headers=self.headers,
                 )
             else:
@@ -2703,7 +2703,7 @@ class GitLabApiPipelines(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/groups/{runner.group_id}/runners/reset_registration_token",
+                url=f"{self.url}/groups/{segment(runner.group_id)}/runners/reset_registration_token",
                 headers=self.headers,
             )
             response.raise_for_status()

@@ -42,3 +42,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T036 [US1] CONN-GITLAB-API-R010.4 Declare the hand-written tools' effects and serve their annotations.
 - [x] T037 [US2] CONN-GITLAB-API-R011 Offer a dry run only where GitLab documents one, and always send it.
 - [x] T038 [US2] CONN-GITLAB-API-R012 Send the message of a created commit.
+- [x] T039 [US2] CONN-GITLAB-API-R013 Make every operation send its request and return whole lists.
+- [x] T040 [US2] CONN-GITLAB-API-R014 Use the documented addresses and names, and encode path values once.
+- [x] T041 [US2] CONN-GITLAB-API-R015 Send the content of an uploaded package file or attachment.
+- [ ] T042 [US2] CONN-GITLAB-API-R016 Offer only the parameters a tool sends; bound test `tests/test_every_operation.py::test_a_tool_lists_only_what_it_sends` (planned).

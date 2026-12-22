@@ -165,7 +165,7 @@ async def test_a_dry_run_in_a_free_body_is_refused_by_every_tool(monkeypatch):
         for tool in await client.list_tools():
             for name, schema in tool.input_schema["properties"].items():
                 free = name == "params_json" or _takes_a_map(schema)
-                if not free or name == "variables":
+                if not free or name in {"variables", "job_variable_attributes"}:
                     continue
                 advice = "Pass the dry_run" if tool.name in DOCUMENTED else "no dry run"
                 for body in _bodies(name, schema):

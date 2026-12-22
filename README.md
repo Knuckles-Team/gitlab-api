@@ -229,7 +229,7 @@ _Auto-generated from the live MCP server — do not edit by hand._
 | `gitlab_protect_branch` | `REPOSITORIESTOOL` | Protect a specific branch in a project. |
 | `gitlab_protect_environment` | `ENVIRONMENTSTOOL` | Protect an environment for a project. |
 | `gitlab_protect_tag` | `REPOSITORIESTOOL` | Protect a tag in a project. |
-| `gitlab_publish_repository_package` | `OTHERTOOL` | Publish a repository package for a specific project. |
+| `gitlab_publish_repository_package` | `OTHERTOOL` | Publish one file of a generic package. |
 | `gitlab_register_new_runner` | `PIPELINESTOOL` | Register a new runner. |
 | `gitlab_require_code_owner_approvals_single_branch` | `REPOSITORIESTOOL` | Require code owner approvals for a specific branch in a project. |
 | `gitlab_reset_gitlab_runner_token` | `PIPELINESTOOL` | Reset GitLab runner registration token. |
@@ -263,7 +263,7 @@ _Auto-generated from the live MCP server — do not edit by hand._
 | `gitlab_update_snippet` | `OTHERTOOL` | Update a snippet. |
 | `gitlab_update_user` | `USERS_GROUPSTOOL` | Update an existing user. |
 | `gitlab_update_wiki_page` | `OTHERTOOL` | Update an existing wiki page for a project. |
-| `gitlab_upload_wiki_page_attachment` | `OTHERTOOL` | Upload an attachment to a wiki page for a project. |
+| `gitlab_upload_wiki_page_attachment` | `OTHERTOOL` | Upload an attachment to the wiki of a project. |
 | `gitlab_verify_runner_authentication` | `PIPELINESTOOL` | Verify runner authentication. |
 
 </details>

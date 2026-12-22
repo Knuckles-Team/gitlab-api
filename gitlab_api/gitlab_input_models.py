@@ -1,7 +1,7 @@
 #!/usr/bin/python
 import re
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -577,6 +577,7 @@ class DeployTokenModel(BaseModel):
 
     project_id: int | str | None = None
     group_id: int | str | None = None
+    deploy_token_id: int | str | None = None
     token: str | None = None
     name: str | None = None
     expires_at: str | None = None
@@ -951,7 +952,7 @@ class JobModel(BaseModel):
     - per_page (int): Number of items to display per page (default is 100).
     - page (int): Page number for pagination (default is 1).
     - include_retried (bool): Flag indicating whether to include retried jobs.
-    - job_variable_attributes (Dict): Dictionary of job variable attributes.
+    - job_variable_attributes (Dict): Variables of the run, name to value, or one {key, value} entry.
     - api_parameters (str): Additional API parameters for the job.
 
     Note:
@@ -1052,26 +1053,6 @@ class JobModel(BaseModel):
         ]:
             raise ParameterError
         return v.lower()
-
-    @field_validator("job_variable_attributes")
-    def validate_job_variable_attributes(cls, v):
-        """
-        Validate the 'job_variable_attributes' parameter to ensure it is a valid dictionary.
-
-        Args:
-        - v: The value of 'job_variable_attributes'.
-
-        Returns:
-        - Dict: The validated 'job_variable_attributes' value.
-
-        Raises:
-        - ParameterError: If 'job_variable_attributes' is provided and not a dictionary or missing key.
-        """
-        if v is not None and (
-            not isinstance(v, dict) or "job_variable_attributes" not in v.keys()
-        ):
-            raise ParameterError
-        return v
 
     def model_post_init(self, _context):
         """
@@ -1838,6 +1819,8 @@ class PackageModel(BaseModel):
     per_page: int | None = Field(description="Results per page", default=100)
     ref: str | None = None
     file_name: str | None = None
+    content: str | None = None
+    encoding: Literal["text", "base64"] = "text"
     select: str | None = None
     api_parameters: dict | None = Field(description="API Parameters", default=None)
 
@@ -2670,7 +2653,7 @@ class ReleaseModel(BaseModel):
     tag_message: str | None = None
     ref: str | None = None
     direct_asset_path: str | None = None
-    name: list[str] | None = None
+    name: str | None = None
     milestones: str | None = None
     released_at: str | None = None
     total_pages: int | None = Field(description="Total number of pages", default=None)
@@ -3141,7 +3124,8 @@ class WikiModel(BaseModel):
     - title (str): Title of the wiki.
     - format_type (str): Format type of the wiki.
     - with_content (bool): Flag indicating whether to include content.
-    - file (str): File associated with the wiki.
+    - file (str): Name of the attached file.
+    - encoding (str): Whether an attachment's content is text or base64.
     - branch (str): Branch of the wiki.
     - api_parameters (str): Constructed API parameters string.
     - data (Dict): Dictionary containing additional data.
@@ -3164,6 +3148,7 @@ class WikiModel(BaseModel):
     with_content: bool | None = None
     render_html: bool | None = None
     file: str | None = None
+    encoding: Literal["text", "base64"] = "text"
     branch: str | None = None
     version: str | None = None
     api_parameters: dict | None = Field(description="API Parameters", default=None)
@@ -3202,6 +3187,8 @@ class WikiModel(BaseModel):
                 data[field_name] = value
 
         data = {k: v for k, v in data.items() if v is not None}
+        if "format_type" in data:
+            data["format"] = data.pop("format_type")
 
         if "data" not in values or values["data"] is None:
             values["data"] = data

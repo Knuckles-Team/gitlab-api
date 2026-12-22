@@ -25,7 +25,9 @@ from gitlab_api.gitlab_response_models import (
     Branch,
     Comment,
     Commit,
+    CommitDiscussion,
     CommitPreview,
+    CommitReference,
     CommitSignature,
     Diff,
     MergeRequest,
@@ -36,7 +38,12 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
+
+
+def _given(**fields: Any) -> dict[str, Any]:
+    """The fields the caller gave."""
+    return {name: value for name, value in fields.items() if value is not None}
 
 
 def _commit_change_body(
@@ -45,7 +52,7 @@ def _commit_change_body(
     """The documented body of a cherry-pick or revert; ``dry_run`` always sent."""
     for where in misplaced(data or {}, "data"):
         raise ParameterError(message_for(where, offered=True))
-    body = data or {k: v for k, v in fields.items() if v is not None}
+    body = data or _given(**fields)
     # Row: CONN-GITLAB-API-R011
     return body | {"dry_run": dry_run}
 
@@ -101,7 +108,7 @@ class GitLabApiRepositories(GitLabApiBase):
         branch = BranchModel(**kwargs)
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{branch.project_id}/repository/branches",
+                endpoint=f"/projects/{segment(branch.project_id)}/repository/branches",
                 model=branch,
                 id_field="project_id",
                 id_value=branch.project_id,
@@ -151,7 +158,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{branch.project_id}/repository/branches/{branch.branch}",
+                url=f"{self.url}/projects/{segment(branch.project_id)}/repository/branches/{segment(branch.branch)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -200,7 +207,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{branch.project_id}/repository/branches",
+                url=f"{self.url}/projects/{segment(branch.project_id)}/repository/branches",
                 headers=self.headers,
                 json=branch.api_parameters,
             )
@@ -250,7 +257,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{branch.project_id}/repository/branches/{branch.branch}",
+                url=f"{self.url}/projects/{segment(branch.project_id)}/repository/branches/{segment(branch.branch)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -299,7 +306,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{branch.project_id}/repository/merged_branches",
+                url=f"{self.url}/projects/{segment(branch.project_id)}/repository/merged_branches",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -409,7 +416,7 @@ class GitLabApiRepositories(GitLabApiBase):
         commit = CommitModel(**kwargs)
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{commit.project_id}/repository/commits",
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits",
                 model=commit,
                 id_field="project_id",
                 id_value=commit.project_id,
@@ -520,7 +527,7 @@ class GitLabApiRepositories(GitLabApiBase):
         commit = CommitModel(**kwargs)
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -629,12 +636,13 @@ class GitLabApiRepositories(GitLabApiBase):
         }
         commit = CommitModel(**kwargs)
         try:
-            response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/refs",
-                headers=self.headers,
+            response, data = self._fetch_all_pages(
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/refs",
+                model=commit,
+                id_field="project_id",
+                id_value=commit.project_id,
             )
-            response.raise_for_status()
-            parsed_data = Commit(**response.json())
+            parsed_data = [CommitReference(**item) for item in data]
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
@@ -751,7 +759,7 @@ class GitLabApiRepositories(GitLabApiBase):
         )
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/cherry_pick",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/cherry_pick",
                 headers=self.headers,
                 json=body,
             )
@@ -864,7 +872,7 @@ class GitLabApiRepositories(GitLabApiBase):
         body = ({"commit_message": message} if message else {}) | (commit.data or {})
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/repository/commits",
                 headers=self.headers,
                 json=body,
             )
@@ -984,7 +992,7 @@ class GitLabApiRepositories(GitLabApiBase):
         body = _commit_change_body(data, dry_run=dry_run, branch=branch)
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/revert",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/revert",
                 headers=self.headers,
                 json=body,
             )
@@ -1093,12 +1101,13 @@ class GitLabApiRepositories(GitLabApiBase):
         }
         commit = CommitModel(**kwargs)
         try:
-            response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/diff",
-                headers=self.headers,
+            response, data = self._fetch_all_pages(
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/diff",
+                model=commit,
+                id_field="project_id",
+                id_value=commit.project_id,
             )
-            response.raise_for_status()
-            parsed_data = [Diff(**item) for item in response.json()]
+            parsed_data = [Diff(**item) for item in data]
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
@@ -1203,12 +1212,13 @@ class GitLabApiRepositories(GitLabApiBase):
         }
         commit = CommitModel(**kwargs)
         try:
-            response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/comments",
-                headers=self.headers,
+            response, data = self._fetch_all_pages(
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/comments",
+                model=commit,
+                id_field="project_id",
+                id_value=commit.project_id,
             )
-            response.raise_for_status()
-            parsed_data = [Comment(**item) for item in response.json()]
+            parsed_data = [Comment(**item) for item in data]
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
@@ -1314,7 +1324,7 @@ class GitLabApiRepositories(GitLabApiBase):
         commit = CommitModel(**kwargs)
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/comments",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/comments",
                 headers=self.headers,
                 json=commit.data,
             )
@@ -1424,12 +1434,13 @@ class GitLabApiRepositories(GitLabApiBase):
         }
         commit = CommitModel(**kwargs)
         try:
-            response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/discussions",
-                headers=self.headers,
+            response, data = self._fetch_all_pages(
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/discussions",
+                model=commit,
+                id_field="project_id",
+                id_value=commit.project_id,
             )
-            response.raise_for_status()
-            parsed_data = [Comment(**item) for item in response.json()]
+            parsed_data = [CommitDiscussion(**item) for item in data]
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
@@ -1534,12 +1545,13 @@ class GitLabApiRepositories(GitLabApiBase):
         }
         commit = CommitModel(**kwargs)
         try:
-            response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/statuses",
-                headers=self.headers,
+            response, data = self._fetch_all_pages(
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/statuses",
+                model=commit,
+                id_field="project_id",
+                id_value=commit.project_id,
             )
-            response.raise_for_status()
-            parsed_data = [Commit(**item) for item in response.json()]
+            parsed_data = [Commit(**item) for item in data]
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
@@ -1645,7 +1657,7 @@ class GitLabApiRepositories(GitLabApiBase):
         commit = CommitModel(**kwargs)
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{commit.project_id}/statuses/{commit.commit_hash}",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/statuses/{segment(commit.commit_hash)}",
                 headers=self.headers,
                 json=commit.data,
             )
@@ -1755,12 +1767,13 @@ class GitLabApiRepositories(GitLabApiBase):
         }
         commit = CommitModel(**kwargs)
         try:
-            response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/merge_requests",
-                headers=self.headers,
+            response, data = self._fetch_all_pages(
+                endpoint=f"/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/merge_requests",
+                model=commit,
+                id_field="project_id",
+                id_value=commit.project_id,
             )
-            response.raise_for_status()
-            parsed_data = [MergeRequest(**item) for item in response.json()]
+            parsed_data = [MergeRequest(**item) for item in data]
             return Response(response=response, data=parsed_data)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
@@ -1866,7 +1879,7 @@ class GitLabApiRepositories(GitLabApiBase):
         commit = CommitModel(**kwargs)
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/signatures",
+                url=f"{self.url}/projects/{segment(commit.project_id)}/repository/commits/{segment(commit.commit_hash)}/signature",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1915,7 +1928,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{protected_branch.project_id}/protected_branches",
+                endpoint=f"/projects/{segment(protected_branch.project_id)}/protected_branches",
                 model=protected_branch,
                 id_field="project_id",
                 id_value=protected_branch.project_id,
@@ -1965,7 +1978,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{protected_branch.project_id}/protected_branches/{protected_branch.branch}",
+                url=f"{self.url}/projects/{segment(protected_branch.project_id)}/protected_branches/{segment(protected_branch.branch)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2014,8 +2027,8 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{protected_branch.project_id}/protected_branches",
-                json=protected_branch.data,
+                url=f"{self.url}/projects/{segment(protected_branch.project_id)}/protected_branches",
+                json={"name": protected_branch.branch},
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2064,7 +2077,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{protected_branch.project_id}/protected_branches/{protected_branch.branch}",
+                url=f"{self.url}/projects/{segment(protected_branch.project_id)}/protected_branches/{segment(protected_branch.branch)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2112,8 +2125,8 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.patch(
-                url=f"{self.url}/projects/{protected_branch.project_id}/protected_branches/{protected_branch.branch}",
-                json=protected_branch.data,
+                url=f"{self.url}/projects/{segment(protected_branch.project_id)}/protected_branches/{segment(protected_branch.branch)}",
+                json={"code_owner_approval_required": True},
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2136,7 +2149,7 @@ class GitLabApiRepositories(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -2188,7 +2201,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{release.project_id}/releases/{release.tag_name}",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/{segment(release.tag_name)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2239,7 +2252,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{tag.project_id}/repository/tags",
+                endpoint=f"/projects/{segment(tag.project_id)}/repository/tags",
                 model=tag,
                 id_field="project_id",
                 id_value=tag.project_id,
@@ -2287,11 +2300,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:
+        if tag.project_id is None or tag.tag is None:
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{tag.project_id}/repository/tags/{tag.name}",
+                url=f"{self.url}/projects/{segment(tag.project_id)}/repository/tags/{segment(tag.tag)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2338,12 +2351,12 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:
+        if None in (tag.project_id, tag.tag, tag.ref):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{tag.project_id}/repository/tags",
-                json=tag.data,
+                url=f"{self.url}/projects/{segment(tag.project_id)}/repository/tags",
+                json=_given(tag_name=tag.tag, ref=tag.ref, message=tag.message),
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2390,11 +2403,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:
+        if tag.project_id is None or tag.tag is None:
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{tag.project_id}/repository/tags/{tag.name}",
+                url=f"{self.url}/projects/{segment(tag.project_id)}/repository/tags/{segment(tag.tag)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2444,7 +2457,7 @@ class GitLabApiRepositories(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{tag.project_id}/protected_tags",
+                endpoint=f"/projects/{segment(tag.project_id)}/protected_tags",
                 model=tag,
                 id_field="project_id",
                 id_value=tag.project_id,
@@ -2492,11 +2505,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:
+        if tag.project_id is None or tag.tag is None:
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{tag.project_id}/protected_tags/{tag.name}",
+                url=f"{self.url}/projects/{segment(tag.project_id)}/protected_tags/{segment(tag.tag)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2543,12 +2556,12 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:
+        if tag.project_id is None or tag.tag is None:
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{tag.project_id}/protected_tags",
-                json=tag.data,
+                url=f"{self.url}/projects/{segment(tag.project_id)}/protected_tags",
+                json={"name": tag.tag},
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2595,11 +2608,11 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         tag = TagModel(**kwargs)
-        if tag.project_id is None or tag.name is None:
+        if tag.project_id is None or tag.tag is None:
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{tag.project_id}/protected_tags/{tag.name}",
+                url=f"{self.url}/projects/{segment(tag.project_id)}/protected_tags/{segment(tag.tag)}",
                 headers=self.headers,
             )
             response.raise_for_status()

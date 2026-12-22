@@ -26,7 +26,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
 
 
 class GitLabApiMergeRequests(GitLabApiBase):
@@ -283,7 +283,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{merge_request.project_id}/merge_requests",
+                url=f"{self.url}/projects/{segment(merge_request.project_id)}/merge_requests",
                 headers=self.headers,
                 json=merge_request.data,
             )
@@ -474,7 +474,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/approvals",
+                url=f"{self.url}/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/approvals",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -537,7 +537,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/approval_state",
+                url=f"{self.url}/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/approval_state",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -600,7 +600,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/approval_rules",
+                endpoint=f"/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/approval_rules",
                 model=merge_rule,
                 id_field="project_id",
                 id_value=merge_rule.project_id,
@@ -664,7 +664,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/approve",
+                url=f"{self.url}/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/approve",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -745,7 +745,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
         }
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/merge",
+                url=f"{self.url}/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/merge",
                 headers=self.headers,
                 json=payload or None,
             )
@@ -809,7 +809,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/cancel_merge_when_pipeline_succeeds",
+                url=f"{self.url}/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/cancel_merge_when_pipeline_succeeds",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -824,7 +824,10 @@ class GitLabApiMergeRequests(GitLabApiBase):
     _DRAFT_PREFIX = re.compile(r"^\s*(\[draft\]|\(draft\)|draft:)\s*", re.IGNORECASE)
 
     def _mr_url(self, project_id: int | str, iid: int | str, tail: str = "") -> str:
-        return f"{self.url}/projects/{project_id}/merge_requests/{iid}{tail}"
+        return (
+            f"{self.url}/projects/{segment(project_id)}/merge_requests/"
+            f"{segment(iid)}{tail}"
+        )
 
     @staticmethod
     def _require(**values: Any) -> None:
@@ -1085,7 +1088,7 @@ class GitLabApiMergeRequests(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{merge_rule.project_id}/merge_requests/{merge_rule.merge_request_iid}/unapprove",
+                url=f"{self.url}/projects/{segment(merge_rule.project_id)}/merge_requests/{segment(merge_rule.merge_request_iid)}/unapprove",
                 headers=self.headers,
             )
             response.raise_for_status()

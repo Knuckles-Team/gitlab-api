@@ -1,5 +1,6 @@
 #!/usr/bin/python
 
+import base64
 import logging
 from typing import Any, TypeVar
 
@@ -30,7 +31,17 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
+
+
+def _file_bytes(content: str, encoding: str) -> bytes:
+    """The bytes of a file given as text or as base64."""
+    if encoding == "text":
+        return content.encode()
+    try:
+        return base64.b64decode(content, validate=True)
+    except ValueError as e:
+        raise ParameterError("content is not valid base64") from e
 
 
 class GitLabApiOther(GitLabApiBase):
@@ -92,7 +103,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{package.project_id}/packages",
+                endpoint=f"/projects/{segment(package.project_id)}/packages",
                 model=package,
                 id_field="project_id",
                 id_value=package.project_id,
@@ -119,19 +130,24 @@ class GitLabApiOther(GitLabApiBase):
         per_page: int | None = None,
         ref: str | None = None,
         file_name: str | None = None,
+        content: str | None = None,
+        encoding: str | None = None,
         select: str | None = None,
     ) -> Response:
         """
-        Publish a repository package for a specific project.
+        Publish one file of a generic package.
+
+        ``content`` is the file itself: plain text, or base64 with
+        ``encoding="base64"``. No file is read from the server's disk.
 
         Args:
-            **kwargs: Additional parameters for the request (e.g., project_id, package_name, package_version, file_name).
+            **kwargs: Additional parameters for the request (e.g., project_id, package_name, package_version, file_name, content).
 
         Returns:
             Response: A wrapper containing the original response and a Package model.
 
         Raises:
-            MissingParameterError: If the project_id, package_name, package_version, or file_name is missing.
+            MissingParameterError: If the project_id, package_name, package_version, file_name, or content is missing.
             ParameterError: If invalid parameters are provided.
         """
         kwargs = {
@@ -151,6 +167,8 @@ class GitLabApiOther(GitLabApiBase):
                 "per_page": per_page,
                 "ref": ref,
                 "file_name": file_name,
+                "content": content,
+                "encoding": encoding,
                 "select": select,
             }.items()
             if v is not None
@@ -161,12 +179,15 @@ class GitLabApiOther(GitLabApiBase):
             or package.package_name is None
             or package.package_version is None
             or package.file_name is None
+            or package.content is None
         ):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{package.project_id}/packages/generic/{package.package_name}/{package.package_version}/{package.file_name}",
-                headers=self.headers,
+                url=f"{self.url}/projects/{segment(package.project_id)}/packages/generic/{segment(package.package_name)}/{segment(package.package_version)}/{segment(package.file_name)}",
+                headers=self.headers | {"Content-Type": "application/octet-stream"},
+                params={"select": package.select} if package.select else None,
+                data=_file_bytes(package.content, package.encoding),
             )
             response.raise_for_status()
             parsed_data = Package(**response.json())
@@ -237,7 +258,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{package.project_id}/packages/generic/{package.package_name}/{package.package_version}/{package.file_name}",
+                url=f"{self.url}/projects/{segment(package.project_id)}/packages/generic/{segment(package.package_name)}/{segment(package.package_version)}/{segment(package.file_name)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -312,7 +333,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/runners/{runner.runner_id}/reset_authentication_token",
+                url=f"{self.url}/runners/{segment(runner.runner_id)}/reset_authentication_token",
                 headers=self.headers,
                 json=runner.data,
             )
@@ -372,7 +393,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{wiki.project_id}/wikis",
+                endpoint=f"/projects/{segment(wiki.project_id)}/wikis",
                 model=wiki,
                 id_field="project_id",
                 id_value=wiki.project_id,
@@ -432,7 +453,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{wiki.project_id}/wikis/{wiki.slug}",
+                url=f"{self.url}/projects/{segment(wiki.project_id)}/wikis/{segment(wiki.slug)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -491,7 +512,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{wiki.project_id}/wikis",
+                url=f"{self.url}/projects/{segment(wiki.project_id)}/wikis",
                 headers=self.headers,
                 json=wiki.data,
             )
@@ -551,7 +572,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{wiki.project_id}/wikis/{wiki.slug}",
+                url=f"{self.url}/projects/{segment(wiki.project_id)}/wikis/{segment(wiki.slug)}",
                 headers=self.headers,
                 json=wiki.data,
             )
@@ -611,7 +632,7 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{wiki.project_id}/wikis/{wiki.slug}",
+                url=f"{self.url}/projects/{segment(wiki.project_id)}/wikis/{segment(wiki.slug)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -630,21 +651,25 @@ class GitLabApiOther(GitLabApiBase):
         with_content: bool | None = None,
         render_html: bool | None = None,
         file: str | None = None,
+        encoding: str | None = None,
         branch: str | None = None,
         version: str | None = None,
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
-        Upload an attachment to a wiki page for a project.
+        Upload an attachment to the wiki of a project.
+
+        ``file`` is its name and ``content`` the file itself: plain text, or
+        base64 with ``encoding="base64"``. No file is read from the server's disk.
 
         Args:
-            **kwargs: Additional parameters for the request (e.g., project_id, file, branch).
+            **kwargs: Additional parameters for the request (e.g., project_id, file, content, branch).
 
         Returns:
             Response: A wrapper containing the original response and the raw attachment data.
 
         Raises:
-            MissingParameterError: If the project_id, file, or branch is missing.
+            MissingParameterError: If the project_id, file, or content is missing.
             ParameterError: If invalid parameters are provided.
         """
         kwargs = {
@@ -658,6 +683,7 @@ class GitLabApiOther(GitLabApiBase):
                 "with_content": with_content,
                 "render_html": render_html,
                 "file": file,
+                "encoding": encoding,
                 "branch": branch,
                 "version": version,
                 "data": data,
@@ -665,15 +691,16 @@ class GitLabApiOther(GitLabApiBase):
             if v is not None
         }
         wiki = WikiModel(**kwargs)
-        if wiki.project_id is None or wiki.file is None or wiki.branch is None:
+        if wiki.project_id is None or wiki.file is None or wiki.content is None:
             raise MissingParameterError
         try:
-            headers = self.headers.copy() if self.headers else {}
-            headers["Content-Type"] = "multipart/form-data"
+            # requests writes the multipart type with its boundary
+            headers = {k: v for k, v in self.headers.items() if k != "Content-Type"}
             response = self._session.post(
-                url=f"{self.url}/projects/{wiki.project_id}/wikis/attachments",
+                url=f"{self.url}/projects/{segment(wiki.project_id)}/wikis/attachments",
                 headers=headers,
-                files={"file": wiki.file},
+                files={"file": (wiki.file, _file_bytes(wiki.content, wiki.encoding))},
+                data={"branch": wiki.branch} if wiki.branch else None,
             )
             response.raise_for_status()
             parsed_data = response.json()
@@ -719,7 +746,7 @@ class GitLabApiOther(GitLabApiBase):
             )
         try:
             if snippet.project_id:
-                url = f"{self.url}/projects/{snippet.project_id}/snippets"
+                url = f"{self.url}/projects/{segment(snippet.project_id)}/snippets"
             else:
                 url = f"{self.url}/snippets"
             response = self._session.post(
@@ -763,7 +790,7 @@ class GitLabApiOther(GitLabApiBase):
         snippet = SnippetModel(**kwargs)
         try:
             if snippet.project_id:
-                endpoint = f"/projects/{snippet.project_id}/snippets"
+                endpoint = f"/projects/{segment(snippet.project_id)}/snippets"
             else:
                 endpoint = "/snippets"
             response, data = self._fetch_all_pages(
@@ -809,9 +836,9 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError("Missing snippet_id")
         try:
             if snippet.project_id:
-                url = f"{self.url}/projects/{snippet.project_id}/snippets/{snippet.snippet_id}"
+                url = f"{self.url}/projects/{segment(snippet.project_id)}/snippets/{segment(snippet.snippet_id)}"
             else:
-                url = f"{self.url}/snippets/{snippet.snippet_id}"
+                url = f"{self.url}/snippets/{segment(snippet.snippet_id)}"
             response = self._session.get(
                 url=url,
                 headers=self.headers,
@@ -854,9 +881,9 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError("Missing snippet_id")
         try:
             if snippet.project_id:
-                url = f"{self.url}/projects/{snippet.project_id}/snippets/{snippet.snippet_id}"
+                url = f"{self.url}/projects/{segment(snippet.project_id)}/snippets/{segment(snippet.snippet_id)}"
             else:
-                url = f"{self.url}/snippets/{snippet.snippet_id}"
+                url = f"{self.url}/snippets/{segment(snippet.snippet_id)}"
             response = self._session.put(
                 url=url,
                 json=snippet.data,
@@ -900,9 +927,9 @@ class GitLabApiOther(GitLabApiBase):
             raise MissingParameterError("Missing snippet_id")
         try:
             if snippet.project_id:
-                url = f"{self.url}/projects/{snippet.project_id}/snippets/{snippet.snippet_id}"
+                url = f"{self.url}/projects/{segment(snippet.project_id)}/snippets/{segment(snippet.snippet_id)}"
             else:
-                url = f"{self.url}/snippets/{snippet.snippet_id}"
+                url = f"{self.url}/snippets/{segment(snippet.snippet_id)}"
             response = self._session.delete(
                 url=url,
                 headers=self.headers,
@@ -942,7 +969,7 @@ class GitLabApiOther(GitLabApiBase):
             )
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{note.project_id}/issues/{note.issue_iid}/notes",
+                url=f"{self.url}/projects/{segment(note.project_id)}/issues/{segment(note.issue_iid)}/notes",
                 json=note.data,
                 headers=self.headers,
             )
@@ -982,7 +1009,7 @@ class GitLabApiOther(GitLabApiBase):
             )
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{note.project_id}/issues/{note.issue_iid}/notes",
+                endpoint=f"/projects/{segment(note.project_id)}/issues/{segment(note.issue_iid)}/notes",
                 model=note,
                 id_field=None,
                 id_value=None,
@@ -1022,7 +1049,7 @@ class GitLabApiOther(GitLabApiBase):
             )
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{note.project_id}/issues/{note.issue_iid}/notes/{note.note_id}",
+                url=f"{self.url}/projects/{segment(note.project_id)}/issues/{segment(note.issue_iid)}/notes/{segment(note.note_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1066,7 +1093,7 @@ class GitLabApiOther(GitLabApiBase):
             )
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{note.project_id}/issues/{note.issue_iid}/notes/{note.note_id}",
+                url=f"{self.url}/projects/{segment(note.project_id)}/issues/{segment(note.issue_iid)}/notes/{segment(note.note_id)}",
                 json=note.data,
                 headers=self.headers,
             )
@@ -1106,7 +1133,7 @@ class GitLabApiOther(GitLabApiBase):
             )
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{note.project_id}/issues/{note.issue_iid}/notes/{note.note_id}",
+                url=f"{self.url}/projects/{segment(note.project_id)}/issues/{segment(note.issue_iid)}/notes/{segment(note.note_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()

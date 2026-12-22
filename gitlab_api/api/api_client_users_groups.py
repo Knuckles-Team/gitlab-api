@@ -45,7 +45,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
 
 
 class UserLookupRefusal(StrEnum):
@@ -115,7 +115,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError("group_id is required")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{deploy_token.group_id}/deploy_tokens",
+                endpoint=f"/groups/{segment(deploy_token.group_id)}/deploy_tokens",
                 model=deploy_token,
                 id_field="group_id",
                 id_value=deploy_token.group_id,
@@ -134,6 +134,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         group_id: int | str | None = None,
+        deploy_token_id: int | str | None = None,
         token: str | None = None,
         name: str | None = None,
         expires_at: str | None = None,
@@ -161,6 +162,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "group_id": group_id,
+                "deploy_token_id": deploy_token_id,
                 "token": token,
                 "name": name,
                 "expires_at": expires_at,
@@ -177,7 +179,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError("group_id and deploy_token_id are required")
         try:
             response = self._session.get(
-                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens/{deploy_token.deploy_token_id}",
+                url=f"{self.url}/groups/{segment(deploy_token.group_id)}/deploy_tokens/{segment(deploy_token.deploy_token_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -245,7 +247,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError("group_id, name, and scopes are required")
         try:
             response = self._session.post(
-                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens",
+                url=f"{self.url}/groups/{segment(deploy_token.group_id)}/deploy_tokens",
                 headers=self.headers,
                 json=deploy_token.model_dump(exclude_none=True),
             )
@@ -264,6 +266,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
         *,
         project_id: int | str | None = None,
         group_id: int | str | None = None,
+        deploy_token_id: int | str | None = None,
         token: str | None = None,
         name: str | None = None,
         expires_at: str | None = None,
@@ -291,6 +294,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             for k, v in {
                 "project_id": project_id,
                 "group_id": group_id,
+                "deploy_token_id": deploy_token_id,
                 "token": token,
                 "name": name,
                 "expires_at": expires_at,
@@ -307,7 +311,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError("group_id and deploy_token_id are required")
         try:
             response = self._session.delete(
-                url=f"{self.url}/groups/{deploy_token.group_id}/deploy_tokens/{deploy_token.deploy_token_id}",
+                url=f"{self.url}/groups/{segment(deploy_token.group_id)}/deploy_tokens/{segment(deploy_token.deploy_token_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -562,7 +566,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/groups/{group.group_id}",
+                url=f"{self.url}/groups/{segment(group.group_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -689,7 +693,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/groups/{group.group_id}",
+                url=f"{self.url}/groups/{segment(group.group_id)}",
                 json=group.data,
                 headers=self.headers,
             )
@@ -991,7 +995,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{members.group_id}/members",
+                endpoint=f"/groups/{segment(members.group_id)}/members",
                 model=members,
                 id_field="group_id",
                 id_value=members.group_id,
@@ -1047,7 +1051,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/groups/{merge_rule_setting.group_id}/merge_request_approval_setting",
+                url=f"{self.url}/groups/{segment(merge_rule_setting.group_id)}/merge_request_approval_setting",
                 headers=self.headers,
                 params=merge_rule_setting.api_parameters,
             )
@@ -1103,7 +1107,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/groups/{merge_rule_setting.group_id}/merge_request_approval_setting",
+                url=f"{self.url}/groups/{segment(merge_rule_setting.group_id)}/merge_request_approval_setting",
                 headers=self.headers,
                 json=merge_rule_setting.data,
             )
@@ -1127,7 +1131,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -1179,7 +1183,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{release.group_id}/releases",
+                endpoint=f"/groups/{segment(release.group_id)}/releases",
                 model=release,
                 id_field="group_id",
                 id_value=release.group_id,
@@ -1376,7 +1380,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/users/{user.user_id}",
+                url=f"{self.url}/users/{segment(user.user_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1472,7 +1476,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/namespaces/{namespace.namespace_id}",
+                url=f"{self.url}/namespaces/{segment(namespace.namespace_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1658,7 +1662,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError("Missing user_id")
         try:
             response = self._session.put(
-                url=f"{self.url}/users/{user.user_id}",
+                url=f"{self.url}/users/{segment(user.user_id)}",
                 json=user.data,
                 headers=self.headers,
             )
@@ -1748,7 +1752,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             raise MissingParameterError("Missing user_id")
         try:
             response = self._session.delete(
-                url=f"{self.url}/users/{user.user_id}",
+                url=f"{self.url}/users/{segment(user.user_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2003,7 +2007,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
                     "identity link; set link_existing to attach it",
                 )
             response = self._session.post(
-                url=f"{self.url}/users/{found.id}",
+                url=f"{self.url}/users/{segment(found.id)}",
                 json={"provider": provider, "extern_uid": extern_uid},
                 headers=self.headers,
             )
@@ -2054,7 +2058,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
                         "no identity link; set link_existing to attach it",
                     )
                 response = self._session.post(
-                    url=f"{self.url}/users/{raced_found.id}",
+                    url=f"{self.url}/users/{segment(raced_found.id)}",
                     json={"provider": provider, "extern_uid": extern_uid},
                     headers=self.headers,
                 )
@@ -2113,7 +2117,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
         if user_id is None or user_id == "":
             raise RefusalError("INVALID_INPUT", "INVALID_INPUT: user_id is required")
         response = self._session.get(
-            url=f"{self.url}/users/{user_id}",
+            url=f"{self.url}/users/{segment(user_id)}",
             headers=self.headers,
         )
         if response.status_code == 404:
@@ -2156,7 +2160,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             ("deactivated", "blocked"): "block",
         }[(current, state)]
         write = self._session.post(
-            url=f"{self.url}/users/{user_id}/{operation}",
+            url=f"{self.url}/users/{segment(user_id)}/{operation}",
             headers=self.headers,
         )
         if write.status_code == 404:
@@ -2219,9 +2223,9 @@ class GitLabApiUsersGroups(GitLabApiBase):
         if user_id is None or user_id == "":
             raise RefusalError("INVALID_INPUT", "INVALID_INPUT: user_id is required")
         level = _bounded_member_level(access_level)
-        base = f"{self.url}/{'groups' if scope == 'group' else 'projects'}/{scope_id}/members"
+        base = f"{self.url}/{'groups' if scope == 'group' else 'projects'}/{segment(scope_id)}/members"
         user_check = self._session.get(
-            url=f"{self.url}/users/{user_id}",
+            url=f"{self.url}/users/{segment(user_id)}",
             headers=self.headers,
         )
         if user_check.status_code == 404:
@@ -2230,7 +2234,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             )
         user_check.raise_for_status()
         current = self._session.get(
-            url=f"{base}/{user_id}",
+            url=f"{base}/{segment(user_id)}",
             headers=self.headers,
         )
         member = None
@@ -2251,7 +2255,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
                     ),
                 )
             remove = self._session.delete(
-                url=f"{base}/{user_id}",
+                url=f"{base}/{segment(user_id)}",
                 headers=self.headers,
             )
             if remove.status_code == 404:
@@ -2299,7 +2303,7 @@ class GitLabApiUsersGroups(GitLabApiBase):
             )
         else:
             write = self._session.put(
-                url=f"{base}/{user_id}",
+                url=f"{base}/{segment(user_id)}",
                 json=body,
                 headers=self.headers,
             )

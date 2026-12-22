@@ -22,7 +22,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment
 
 
 class GitLabApiVulnerabilities(GitLabApiBase):
@@ -77,7 +77,7 @@ class GitLabApiVulnerabilities(GitLabApiBase):
             raise MissingParameterError("project_id is required")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{vulnerability.project_id}/dependencies",
+                endpoint=f"/projects/{segment(vulnerability.project_id)}/dependencies",
                 model=vulnerability,
                 id_field="project_id",
                 id_value=vulnerability.project_id,
@@ -137,7 +137,7 @@ class GitLabApiVulnerabilities(GitLabApiBase):
             raise MissingParameterError("project_id is required")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{vulnerability.project_id}/vulnerabilities",
+                endpoint=f"/projects/{segment(vulnerability.project_id)}/vulnerabilities",
                 model=vulnerability,
                 id_field="project_id",
                 id_value=vulnerability.project_id,
@@ -197,7 +197,7 @@ class GitLabApiVulnerabilities(GitLabApiBase):
             raise MissingParameterError("group_id is required")
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/groups/{vulnerability.group_id}/vulnerability_findings",
+                endpoint=f"/groups/{segment(vulnerability.group_id)}/vulnerability_findings",
                 model=vulnerability,
                 id_field="group_id",
                 id_value=vulnerability.group_id,
@@ -257,7 +257,7 @@ class GitLabApiVulnerabilities(GitLabApiBase):
             raise MissingParameterError("vulnerability_id is required")
         try:
             response = self._session.get(
-                url=f"{self.url}/vulnerabilities/{vulnerability.vulnerability_id}",
+                url=f"{self.url}/vulnerabilities/{segment(vulnerability.vulnerability_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()

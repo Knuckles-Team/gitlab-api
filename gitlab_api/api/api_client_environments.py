@@ -28,7 +28,7 @@ from gitlab_api.gitlab_response_models import (
 
 T = TypeVar("T")
 
-from gitlab_api.api.api_client_base import GitLabApiBase
+from gitlab_api.api.api_client_base import GitLabApiBase, segment, segments
 
 
 class GitLabApiEnvironments(GitLabApiBase):
@@ -367,7 +367,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{project.project_id}/environments",
+                endpoint=f"/projects/{segment(project.project_id)}/environments",
                 model=project,
                 id_field="project_id",
                 id_value=project.project_id,
@@ -653,7 +653,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{project.project_id}/environments/{project.environment_id}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments/{segment(project.environment_id)}",
                 headers=self.headers,
                 params=project.api_parameters,
             )
@@ -939,7 +939,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/environments",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments",
                 headers=self.headers,
                 json=project.data,
             )
@@ -1225,7 +1225,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{project.project_id}/environments/{project.environment_id}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments/{segment(project.environment_id)}",
                 headers=self.headers,
                 json=project.data,
             )
@@ -1273,7 +1273,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{project.project_id}/environments/{project.environment_id}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments/{segment(project.environment_id)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -1557,7 +1557,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/environments/{project.environment_id}/stop",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments/{segment(project.environment_id)}/stop",
                 headers=self.headers,
                 params=project.api_parameters,
             )
@@ -1843,7 +1843,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/environments/stop_stale",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments/stop_stale",
                 headers=self.headers,
                 params=project.api_parameters,
             )
@@ -2134,7 +2134,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{project.project_id}/environments/review_apps",
+                url=f"{self.url}/projects/{segment(project.project_id)}/environments/review_apps",
                 headers=self.headers,
                 params=project.api_parameters | {"dry_run": str(dry_run).lower()},
             )
@@ -2424,7 +2424,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{project.project_id}/protected_environments",
+                endpoint=f"/projects/{segment(project.project_id)}/protected_environments",
                 model=project,
                 id_field="project_id",
                 id_value=project.project_id,
@@ -2472,7 +2472,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{project.project_id}/protected_environments/{project.name}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/protected_environments/{segment(project.name)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -2757,7 +2757,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{project.project_id}/protected_environments",
+                url=f"{self.url}/projects/{segment(project.project_id)}/protected_environments",
                 headers=self.headers,
                 json=project.data,
             )
@@ -3043,7 +3043,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{project.project_id}/protected_environments/{project.name}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/protected_environments/{segment(project.name)}",
                 headers=self.headers,
                 json=project.data,
             )
@@ -3091,7 +3091,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{project.project_id}/protected_environments/{project.name}",
+                url=f"{self.url}/projects/{segment(project.project_id)}/protected_environments/{segment(project.name)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -3113,7 +3113,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3165,7 +3165,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response, data = self._fetch_all_pages(
-                endpoint=f"/projects/{release.project_id}/releases",
+                endpoint=f"/projects/{segment(release.project_id)}/releases",
                 model=release,
                 id_field="project_id",
                 id_value=release.project_id,
@@ -3189,7 +3189,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3241,7 +3241,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{release.project_id}/releases/permalink/latest",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/permalink/latest",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -3264,7 +3264,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3316,7 +3316,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{release.project_id}/releases/permalink/latest/evidence",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/permalink/latest/evidence",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -3339,7 +3339,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3391,7 +3391,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/projects/{release.project_id}/releases/permalink/latest/{release.direct_asset_path}",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/permalink/latest/downloads/{segments(release.direct_asset_path)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -3414,7 +3414,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3424,16 +3424,16 @@ class GitLabApiEnvironments(GitLabApiBase):
         data: dict[str, Any] | None = None,
     ) -> Response:
         """
-        Download a release asset from a group's release.
+        Download an asset of a project's release.
 
         Args:
-            **kwargs: Additional parameters for the request (e.g., group_id, tag_name, direct_asset_path).
+            **kwargs: Additional parameters for the request (e.g., project_id, tag_name, direct_asset_path).
 
         Returns:
             Response: A wrapper containing the original response and the raw asset data.
 
         Raises:
-            MissingParameterError: If the group_id, tag_name, or direct_asset_path is missing.
+            MissingParameterError: If the project_id, tag_name, or direct_asset_path is missing.
             ParameterError: If invalid parameters are provided.
         """
         kwargs = {
@@ -3463,14 +3463,14 @@ class GitLabApiEnvironments(GitLabApiBase):
         }
         release = ReleaseModel(**kwargs)
         if (
-            release.group_id is None
+            release.project_id is None
             or release.tag_name is None
             or release.direct_asset_path is None
         ):
             raise MissingParameterError
         try:
             response = self._session.get(
-                url=f"{self.url}/groups/{release.group_id}/releases/{release.tag_name}/downloads/{release.direct_asset_path}",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/{segment(release.tag_name)}/downloads/{segments(release.direct_asset_path)}",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -3493,7 +3493,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3545,7 +3545,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{release.project_id}/releases",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases",
                 json=release.data,
                 headers=self.headers,
             )
@@ -3569,7 +3569,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3621,7 +3621,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.post(
-                url=f"{self.url}/projects/{release.project_id}/releases/{release.tag_name}/evidence",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/{segment(release.tag_name)}/evidence",
                 headers=self.headers,
             )
             response.raise_for_status()
@@ -3643,7 +3643,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3695,7 +3695,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.put(
-                url=f"{self.url}/projects/{release.project_id}/releases/{release.tag_name}",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/{segment(release.tag_name)}",
                 json=release.data,
                 headers=self.headers,
             )
@@ -3719,7 +3719,7 @@ class GitLabApiEnvironments(GitLabApiBase):
         tag_message: str | None = None,
         ref: str | None = None,
         direct_asset_path: str | None = None,
-        name: list[str] | None = None,
+        name: str | None = None,
         milestones: str | None = None,
         released_at: str | None = None,
         total_pages: int | None = None,
@@ -3771,7 +3771,7 @@ class GitLabApiEnvironments(GitLabApiBase):
             raise MissingParameterError
         try:
             response = self._session.delete(
-                url=f"{self.url}/projects/{release.project_id}/releases/{release.tag_name}",
+                url=f"{self.url}/projects/{segment(release.project_id)}/releases/{segment(release.tag_name)}",
                 headers=self.headers,
             )
             response.raise_for_status()
