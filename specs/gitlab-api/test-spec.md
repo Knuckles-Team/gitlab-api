@@ -55,7 +55,7 @@ Governing spec: [spec.md](spec.md).
 - `CONN-GITLAB-API-R014`: `tests/test_every_operation.py::test_the_request_is_the_documented_one`, `tests/test_every_operation.py::test_the_documented_reply_is_accepted`, `tests/test_every_operation.py::test_names_and_formats_travel_as_gitlab_reads_them`: verb, path, body and reply of the operations that differed.
 - `CONN-GITLAB-API-R014`: `tests/test_every_operation.py::test_a_name_never_addresses_another_object`: an empty value, `.` and `..`, plain or encoded, are refused before any request.
 - `CONN-GITLAB-API-R015`: `tests/test_every_operation.py::test_an_uploaded_file_holds_its_content`, `tests/test_every_operation.py::test_a_file_without_usable_content_is_not_uploaded`: the bytes sent, and no request without usable content.
-- `CONN-GITLAB-API-R016`: `tests/test_every_operation.py::test_a_tool_lists_only_what_it_sends`, `tests/test_every_operation.py::test_a_list_without_a_filter_names_none`: each parameter of each operation changes the request, and a filter nobody set is not sent.
+- `CONN-GITLAB-API-R016`: `tests/test_every_operation.py::test_a_tool_lists_only_what_it_sends`, `tests/test_every_operation.py::test_a_list_without_a_filter_names_none`, `tests/test_served_effects.py::test_every_contract_step_names_the_required_parameters`: each parameter of each operation changes the request, and a filter nobody set is not sent; each contract step names the required parameters of its tool.
 - `CONN-GITLAB-API-R017`: `tests/test_every_operation.py::test_a_list_that_goes_on_names_its_next_page`: a cut list names the next page; a whole list and a single object name none.
 
 ## Failure modes

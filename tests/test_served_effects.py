@@ -394,3 +394,21 @@ def test_a_tool_no_declaration_names_is_refused_at_serve_time(server):
 
     with pytest.raises(ValueError, match="gitlab_undeclared_probe"):
         tool_effects.align_served_effects(mcp)
+
+
+# spec: CONN-GITLAB-API-R016
+@pytest.mark.spec("CONN-GITLAB-API-R016")
+def test_every_contract_step_names_the_required_parameters() -> None:
+    from scion_sdk.connector import build_server
+
+    from gitlab_api.connector_contracts import CONTRACTS
+
+    _, server = build_server(PACKAGE, command_args=[])
+    listed = asyncio.run(server.list_tools(run_middleware=False))
+    schemas = {tool.name: tool.parameters for tool in listed}
+    steps = [step for contract in CONTRACTS for step in contract.steps]
+    assert len(steps) > 200
+    for step in steps:
+        schema = schemas[step.tool]
+        assert set(schema.get("required", ())) <= set(step.params), step.tool
+        assert set(step.params) <= set(schema["properties"]), step.tool
