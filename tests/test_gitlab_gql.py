@@ -12,9 +12,7 @@ from gitlab_api.gitlab_gql import GraphQL
 
 @pytest.fixture
 def mock_gql_client():
-    with patch(
-        "scion_sdk.transports.graphql.GraphQLClient.execute"
-    ) as mock_execute:
+    with patch("scion_sdk.transports.graphql.GraphQLClient.execute") as mock_execute:
         mock_client = MagicMock()
         mock_client.execute = mock_execute
         # Mock the execute method to return a standard structure

@@ -137,6 +137,8 @@ _NAME_TOKEN_FORCED: dict[str, str] = {
     # Row: CONN-GITLAB-API-R010.2
     "get_project_level_merge_request_rules": "the served tool name carries the merge write token",
     # Row: CONN-GITLAB-API-R010.2
+    "get_project_merge_request": "the served tool name carries the merge write token",
+    # Row: CONN-GITLAB-API-R010.2
     "get_project_merge_requests": "the served tool name carries the merge write token",
     # Row: CONN-GITLAB-API-R010.2
     "merge_request_level_approvals": "the served tool name carries the merge write token",
@@ -192,6 +194,7 @@ class GitlabInstanceView(_ClosedModel):
 class GitlabInstanceListView(_ClosedModel):
     """The configured GitLab tenant list: the instances list read."""
 
+    count: int
     instances: list[GitlabInstanceView]
 
 

@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 from scion_sdk.exceptions import (
     MissingParameterError,
     ParameterError,
+    RefusalError,
 )
 
 from gitlab_api.gitlab_input_models import (
@@ -22,6 +23,7 @@ from gitlab_api.gitlab_response_models import (
     Branch,
     Comment,
     Commit,
+    CommitPreview,
     CommitSignature,
     Diff,
     MergeRequest,
@@ -33,6 +35,28 @@ from gitlab_api.gitlab_response_models import (
 T = TypeVar("T")
 
 from gitlab_api.api.api_client_base import GitLabApiBase
+
+
+def _commit_change_body(
+    data: dict[str, Any] | None, *, dry_run: bool, **fields: Any
+) -> dict[str, Any]:
+    """The documented body of a cherry-pick or revert; ``dry_run`` always sent."""
+    body = data or {k: v for k, v in fields.items() if v is not None}
+    # Row: CONN-GITLAB-API-R011
+    return body | {"dry_run": dry_run}
+
+
+def _commit_change_answer(response: Any, *, dry_run: bool) -> Response:
+    """The commit GitLab made, or the preview it confirmed."""
+    answer = response.json()
+    if not dry_run:
+        return Response(response=response, data=Commit(**answer))
+    if answer.get("dry_run") != "success":
+        raise RefusalError(
+            "DRY_RUN_NOT_CONFIRMED",
+            "GitLab did not confirm the dry run; check the branch before you go on",
+        )
+    return Response(response=response, data=CommitPreview())
 
 
 class GitLabApiRepositories(GitLabApiBase):
@@ -286,7 +310,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -341,7 +364,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -399,7 +421,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -454,7 +475,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -511,7 +531,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -566,7 +585,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -623,7 +641,7 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
+        dry_run: bool = False,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -661,16 +679,23 @@ class GitLabApiRepositories(GitLabApiBase):
         per_page: int | None = None,
     ) -> Response:
         """
-        Cherry-pick a commit into a new branch.
+        Cherry-pick a commit onto a branch.
+
+        With ``dry_run=true`` GitLab only checks whether the change applies, and
+        the answer is a preview with ``committed: false``. Without it GitLab
+        commits the change to the branch.
 
         Args:
             **kwargs: Additional parameters for the request.
 
         Returns:
-            Response: A wrapper containing the original response and a Commit model.
+            Response: A wrapper containing the original response and a Commit
+            model, or a CommitPreview model for a dry run.
 
         Raises:
             ParameterError: If invalid parameters are provided.
+            RefusalError: ``DRY_RUN_NOT_CONFIRMED`` when GitLab answers a dry
+                run with anything but its dry-run confirmation.
         """
         kwargs = {
             k: v
@@ -678,7 +703,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -718,15 +742,17 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         commit = CommitModel(**kwargs)
+        body = _commit_change_body(
+            data, dry_run=dry_run, branch=branch, message=message
+        )
         try:
             response = self._session.post(
                 url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/cherry_pick",
                 headers=self.headers,
-                json=commit.data,
+                json=body,
             )
             response.raise_for_status()
-            parsed_data = Commit(**response.json())
-            return Response(response=response, data=parsed_data)
+            return _commit_change_answer(response, dry_run=dry_run)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
 
@@ -736,7 +762,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -791,7 +816,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -849,7 +873,7 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
+        dry_run: bool = False,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -887,16 +911,23 @@ class GitLabApiRepositories(GitLabApiBase):
         per_page: int | None = None,
     ) -> Response:
         """
-        Revert a commit.
+        Revert a commit onto a branch.
+
+        With ``dry_run=true`` GitLab only checks whether the change applies, and
+        the answer is a preview with ``committed: false``. Without it GitLab
+        commits the change to the branch.
 
         Args:
             **kwargs: Additional parameters for the request.
 
         Returns:
-            Response: A wrapper containing the original response and a Commit model.
+            Response: A wrapper containing the original response and a Commit
+            model, or a CommitPreview model for a dry run.
 
         Raises:
             ParameterError: If invalid parameters are provided.
+            RefusalError: ``DRY_RUN_NOT_CONFIRMED`` when GitLab answers a dry
+                run with anything but its dry-run confirmation.
         """
         kwargs = {
             k: v
@@ -904,7 +935,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -944,15 +974,15 @@ class GitLabApiRepositories(GitLabApiBase):
             if v is not None
         }
         commit = CommitModel(**kwargs)
+        body = _commit_change_body(data, dry_run=dry_run, branch=branch)
         try:
             response = self._session.post(
                 url=f"{self.url}/projects/{commit.project_id}/repository/commits/{commit.commit_hash}/revert",
                 headers=self.headers,
-                json=commit.data,
+                json=body,
             )
             response.raise_for_status()
-            parsed_data = Commit(**response.json())
-            return Response(response=response, data=parsed_data)
+            return _commit_change_answer(response, dry_run=dry_run)
         except ValidationError as e:
             raise ParameterError(f"Invalid parameters: {e.errors()}") from e
 
@@ -962,7 +992,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1017,7 +1046,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1074,7 +1102,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1129,7 +1156,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1186,7 +1212,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1241,7 +1266,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1299,7 +1323,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1354,7 +1377,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1411,7 +1433,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1466,7 +1487,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1523,7 +1543,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1578,7 +1597,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1636,7 +1654,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1691,7 +1708,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,
@@ -1748,7 +1764,6 @@ class GitLabApiRepositories(GitLabApiBase):
         project_id: int | str = None,
         commit_hash: str | None = None,
         branch: str | None = None,
-        dry_run: bool | None = None,
         message: str | None = None,
         state: str | None = None,
         ref: str | None = None,
@@ -1803,7 +1818,6 @@ class GitLabApiRepositories(GitLabApiBase):
                 "project_id": project_id,
                 "commit_hash": commit_hash,
                 "branch": branch,
-                "dry_run": dry_run,
                 "message": message,
                 "state": state,
                 "ref": ref,

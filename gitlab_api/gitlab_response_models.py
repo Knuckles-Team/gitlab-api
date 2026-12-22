@@ -2,7 +2,7 @@
 
 
 from datetime import datetime
-from typing import Any, ClassVar, Optional, Union
+from typing import Any, ClassVar, Optional, Self, Union
 
 import requests
 from pydantic import (
@@ -3869,6 +3869,49 @@ class Agents(SecretSafeModel):
     user: User | None = Field(
         default=None, description="User associated with the agents"
     )
+
+
+class CommitPreview(SecretSafeModel):
+    """The answer to a cherry-pick or revert dry run: nothing was committed."""
+
+    model_config = ConfigDict(extra="forbid")
+    base_type: str = Field(default="CommitPreview")
+    dry_run: bool = Field(default=True, description="This was a dry run")
+    committed: bool = Field(default=False, description="Whether a commit was made")
+    message: str = Field(
+        default="Dry run: the change applies cleanly. Nothing was committed."
+    )
+
+
+class StoppedEnvironmentsDeletion(SecretSafeModel):
+    """The stopped review-app environments GitLab scheduled, or would schedule."""
+
+    model_config = ConfigDict(extra="forbid")
+    base_type: str = Field(default="StoppedEnvironmentsDeletion")
+    dry_run: bool = Field(description="Whether this was a dry run")
+    deletion_scheduled: bool = Field(description="Whether GitLab will delete them")
+    message: str = Field(description="What the call did")
+    scheduled_entries: list[Environment] = Field(
+        default_factory=list, description="Environments that qualify for deletion"
+    )
+    unprocessable_entries: list[Environment] = Field(
+        default_factory=list, description="Environments GitLab could not schedule"
+    )
+
+    @classmethod
+    def from_answer(cls, answer: dict[str, Any], *, dry_run: bool) -> Self:
+        """The answer of the endpoint, with what the call did said plainly."""
+        return cls(
+            dry_run=dry_run,
+            deletion_scheduled=not dry_run,
+            message=(
+                "Dry run: nothing was deleted. Pass dry_run=false to delete."
+                if dry_run
+                else "GitLab scheduled the listed environments for deletion."
+            ),
+            scheduled_entries=answer.get("scheduled_entries") or [],
+            unprocessable_entries=answer.get("unprocessable_entries") or [],
+        )
 
 
 class Response[T](BaseModel):

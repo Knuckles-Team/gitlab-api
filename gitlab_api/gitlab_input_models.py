@@ -111,7 +111,6 @@ class CommitModel(BaseModel):
     - project_id (Union[int, str]): Identifier for the project.
     - commit_hash (str): Hash of the commit.
     - branch (str): Name of the branch.
-    - dry_run (bool): Flag indicating a dry run.
     - message (str): Commit message.
     - state (str): State of the commit.
     - ref (str): Reference identifier.
@@ -147,7 +146,6 @@ class CommitModel(BaseModel):
     project_id: int | str
     commit_hash: str | None = None
     branch: str | None = None
-    dry_run: bool | None = None
     message: str | None = None
     state: str | None = None
     ref: str | None = None
@@ -220,7 +218,7 @@ class CommitModel(BaseModel):
         if self.ref_name:
             self.api_parameters["ref_name"] = self.ref_name
 
-    @field_validator("dry_run", "stats", "force")
+    @field_validator("stats", "force")
     def validate_bool_fields(cls, v):
         """
         Validate boolean fields to ensure they are valid boolean values.
@@ -2000,7 +1998,6 @@ _PROJECT_LIST_PARAM_FIELDS = (
     "archived",
     "before",
     "limit",
-    "dry_run",
     "force",
     "group_access",
     "expires_at",
@@ -2216,11 +2213,6 @@ class ProjectModel(BaseModel):
     )
     limit: int | None = Field(
         description="Maximum number of environments to delete. Defaults to 100.",
-        default=None,
-    )
-    dry_run: int | None = Field(
-        description="Defaults to true for safety reasons. It performs a dry run where no actual deletion is performed. "
-        "Set to false to actually delete the environment.",
         default=None,
     )
     force: bool | None = Field(
