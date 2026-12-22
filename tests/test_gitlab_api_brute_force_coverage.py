@@ -58,9 +58,7 @@ def _build_api_brute_force_kwargs() -> dict[str, Any]:
     }
 
 
-def _kwargs_for_api_method(
-    method: Any, common_kwargs: dict[str, Any]
-) -> dict[str, Any]:
+def _kwargs_for_api_method(method: Any, common_kwargs: dict[str, Any]) -> dict[str, Any]:
     sig = inspect.signature(method)
     has_kwargs = any(
         p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()

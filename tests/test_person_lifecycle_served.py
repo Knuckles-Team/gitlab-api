@@ -46,7 +46,9 @@ class LifecycleGitlab:
     def _make(self, verb: str):
         def handler(session, *args, **kwargs):
             url = kwargs.get("url") or (args[0] if args else "")
-            self.calls.append((verb, url, kwargs.get("params"), kwargs.get("json")))
+            self.calls.append(
+                (verb, url, kwargs.get("params"), kwargs.get("json"))
+            )
             answer = self.routes[(verb, url)]
             if callable(answer):
                 answer = answer(**kwargs)
@@ -151,8 +153,12 @@ async def test_the_four_lifecycle_tools_are_served_and_repeat_safely(monkeypatch
             client, "gitlab_ensure_federated_user", ensure_args, write=True
         )
         assert not ensure_once.is_error and not ensure_twice.is_error
-        assert json.loads(ensure_once.content[0].text)["data"]["result"] == "unchanged"
-        assert json.loads(ensure_twice.content[0].text)["data"]["result"] == "unchanged"
+        assert (
+            json.loads(ensure_once.content[0].text)["data"]["result"] == "unchanged"
+        )
+        assert (
+            json.loads(ensure_twice.content[0].text)["data"]["result"] == "unchanged"
+        )
         assert fake.writes() == []
 
         state_once = await _call(
@@ -168,8 +174,12 @@ async def test_the_four_lifecycle_tools_are_served_and_repeat_safely(monkeypatch
             write=True,
         )
         assert not state_once.is_error and not state_twice.is_error
-        assert json.loads(state_once.content[0].text)["data"]["result"] == "unchanged"
-        assert json.loads(state_twice.content[0].text)["data"]["result"] == "unchanged"
+        assert (
+            json.loads(state_once.content[0].text)["data"]["result"] == "unchanged"
+        )
+        assert (
+            json.loads(state_twice.content[0].text)["data"]["result"] == "unchanged"
+        )
         assert fake.writes() == []
 
         member_once = await _call(
@@ -195,6 +205,10 @@ async def test_the_four_lifecycle_tools_are_served_and_repeat_safely(monkeypatch
             write=True,
         )
         assert not member_once.is_error and not member_twice.is_error
-        assert json.loads(member_once.content[0].text)["data"]["result"] == "unchanged"
-        assert json.loads(member_twice.content[0].text)["data"]["result"] == "unchanged"
+        assert (
+            json.loads(member_once.content[0].text)["data"]["result"] == "unchanged"
+        )
+        assert (
+            json.loads(member_twice.content[0].text)["data"]["result"] == "unchanged"
+        )
         assert fake.writes() == []

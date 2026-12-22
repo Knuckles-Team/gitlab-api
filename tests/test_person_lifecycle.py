@@ -45,7 +45,9 @@ class LifecycleGitlab:
     def _make(self, verb: str):
         def handler(session, *args, **kwargs):
             url = kwargs.get("url") or (args[0] if args else "")
-            self.calls.append((verb, url, kwargs.get("params"), kwargs.get("json")))
+            self.calls.append(
+                (verb, url, kwargs.get("params"), kwargs.get("json"))
+            )
             answer = self.routes[(verb, url)]
             if callable(answer):
                 answer = answer(**kwargs)
@@ -145,7 +147,9 @@ async def test_find_user_matches_exactly_and_refuses_ambiguity(monkeypatch):
         fragment = await _call(client, "gitlab_find_user", {"email": "person"})
         assert _data(fragment)["found"] is False
 
-        ambiguous = await _call(client, "gitlab_find_user", {"email": AMBIGUOUS_EMAIL})
+        ambiguous = await _call(
+            client, "gitlab_find_user", {"email": AMBIGUOUS_EMAIL}
+        )
         assert ambiguous.is_error
         assert "USER_LOOKUP_AMBIGUOUS" in str(ambiguous.content)
 
@@ -208,7 +212,9 @@ async def test_ensure_federated_user_creates_linked_without_password_and_repeats
         return created
 
     def user_link_post(**kwargs):
-        accounts[0]["identities"] = [{"provider": PROVIDER, "extern_uid": EXTERN_UID}]
+        accounts[0]["identities"] = [
+            {"provider": PROVIDER, "extern_uid": EXTERN_UID}
+        ]
         return accounts[0]
 
     fake = LifecycleGitlab(
@@ -243,7 +249,9 @@ async def test_ensure_federated_user_creates_linked_without_password_and_repeats
         assert "password" not in payload
         assert "admin" not in payload
 
-        repeat = await _call(client, "gitlab_ensure_federated_user", args, write=True)
+        repeat = await _call(
+            client, "gitlab_ensure_federated_user", args, write=True
+        )
         assert _data(repeat)["result"] == "unchanged"
         assert len(fake.writes()) == 1
 
@@ -355,9 +363,7 @@ async def test_set_user_state_is_idempotent_and_never_blocks_an_administrator(
     mcp = await _server(monkeypatch)
     async with Client(mcp) as client:
         blocked = await _call(
-            client,
-            "gitlab_set_user_state",
-            {"user_id": 5, "state": "blocked"},
+            client, "gitlab_set_user_state", {"user_id": 5, "state": "blocked"},
             write=True,
         )
         data = _data(blocked)
@@ -367,9 +373,7 @@ async def test_set_user_state_is_idempotent_and_never_blocks_an_administrator(
         assert fake.writes() == []
 
         admin = await _call(
-            client,
-            "gitlab_set_user_state",
-            {"user_id": 6, "state": "blocked"},
+            client, "gitlab_set_user_state", {"user_id": 6, "state": "blocked"},
             write=True,
         )
         assert admin.is_error
@@ -377,9 +381,7 @@ async def test_set_user_state_is_idempotent_and_never_blocks_an_administrator(
         assert fake.writes() == []
 
         changed = await _call(
-            client,
-            "gitlab_set_user_state",
-            {"user_id": 7, "state": "blocked"},
+            client, "gitlab_set_user_state", {"user_id": 7, "state": "blocked"},
             write=True,
         )
         data = _data(changed)
@@ -391,9 +393,7 @@ async def test_set_user_state_is_idempotent_and_never_blocks_an_administrator(
         assert block_writes[0][1] == f"{BASE}/users/7/block"
 
         missing = await _call(
-            client,
-            "gitlab_set_user_state",
-            {"user_id": 8, "state": "blocked"},
+            client, "gitlab_set_user_state", {"user_id": 8, "state": "blocked"},
             write=True,
         )
         assert missing.is_error
@@ -401,9 +401,7 @@ async def test_set_user_state_is_idempotent_and_never_blocks_an_administrator(
         assert len(fake.writes()) == 1
 
         unknown = await _call(
-            client,
-            "gitlab_set_user_state",
-            {"user_id": 5, "state": "sideways"},
+            client, "gitlab_set_user_state", {"user_id": 5, "state": "sideways"},
             write=True,
         )
         assert unknown.is_error
